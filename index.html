@@ -33,7 +33,10 @@
     .hero-action { display:inline-flex; align-items:center; justify-content:space-between; gap:2rem; margin-top:1.7rem; padding:.8rem 1.25rem; border-radius:.3rem; background:var(--green); color:var(--white); text-decoration:none; font-size:.9rem; font-weight:750; transition:background .15s; }
     .hero-action:hover { background:#1d493e; }
     .tools { display:flex; gap:.55rem; flex-wrap:wrap; margin:1.4rem 0 0; padding:0; list-style:none; }
-    .tools li { padding:.2rem .6rem; border:1px solid var(--line); border-radius:999px; color:var(--muted); font-size:.74rem; }
+    .tools li { border:1px solid var(--line); border-radius:999px; color:var(--muted); font-size:.74rem; }
+    .tools li:not(:has(a)), .tools a { padding:.2rem .6rem; }
+    .tools a { display:block; border-radius:inherit; color:var(--green); text-decoration:none; }
+    .tools a:hover, .tools a:focus-visible { background:var(--green-soft); text-decoration:underline; }
     .focus-panel { padding:clamp(1.5rem,3.5vw,2.4rem); border:1px solid var(--line); border-radius:.6rem; background:var(--green-soft); }
     .panel-label { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:.65rem; font-weight:750; letter-spacing:.12em; }
     .panel-label::after { content:""; width:.45rem; height:.45rem; border-radius:50%; background:#b69756; }
@@ -156,7 +159,7 @@
         <h1 id="hero-title">행동에서 단서를 찾고,<br>다음 선택으로 연결합니다.</h1>
         <p class="hero-description">사용자가 서비스를 떠나거나 다시 찾는 이유를 살펴봅니다.<br>SNS의 재참여와 교육 플랫폼의 첫 결제·구독 갱신을 분석한 두 프로젝트를 소개합니다.</p>
         <a class="hero-action" href="#projects">프로젝트 살펴보기 <span aria-hidden="true">↓</span></a>
-        <ul class="tools" aria-label="사용 도구와 분석 방법"><li>SQL</li><li>Python</li><li>사용자 세분화</li><li>행동 분석</li></ul>
+        <ul class="tools" aria-label="사용 도구와 분석 방법"><li>SQL</li><li>Python</li><li><a href="learning-portfolio-web/index.html#tableau-dashboard">Tableau 대시보드 <span aria-hidden="true">↗</span></a></li><li>사용자 세분화</li><li>행동 분석</li></ul>
       </div>
       <aside class="focus-panel" aria-labelledby="focus-title">
         <p class="panel-label">TWO PROJECTS · ONE QUESTION</p>

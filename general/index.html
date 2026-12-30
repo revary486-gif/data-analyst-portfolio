@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="사용자 행동과 서비스 경험을 살펴보는 데이터 분석 포트폴리오. 익명 SNS와 온라인 교육 플랫폼 프로젝트를 소개합니다.">
+  <title>데이터 분석 포트폴리오</title>
+  <style>
+    :root { color-scheme: light; --paper:#f5f6f0; --white:#fdfefb; --ink:#203a33; --muted:#56645d; --line:#d7dfd5; --green:#285e51; --green-soft:#e9eee4; --purple:#71468f; --purple-soft:#f0eaf5; --width:72rem; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:2rem; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif; line-height:1.7; word-break:keep-all; overflow-wrap:break-word; }
+    h1,h2,h3,p,figure,dl,dd { margin:0; }
+    a { color:inherit; text-underline-offset:.25em; }
+    a:focus-visible { outline:3px solid var(--green); outline-offset:6px; border-radius:.2rem; }
+    .container { width:min(var(--width),calc(100% - 4rem)); margin-inline:auto; }
+    .skip { position:absolute; top:-5rem; left:1rem; padding:.5rem 1rem; background:var(--white); z-index:5; }
+    .skip:focus { top:1rem; }
+    .topbar { border-bottom:1px solid var(--line); }
+    .topbar-inner { min-height:5.5rem; display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+    .brand { display:flex; align-items:center; gap:.7rem; text-decoration:none; }
+    .brand-mark { display:grid; place-items:center; width:2.7rem; height:2.7rem; border:1px solid var(--green); border-radius:.45rem; color:var(--green); font-size:.76rem; font-weight:900; letter-spacing:-.03em; }
+    .brand-title { display:block; font-size:.85rem; font-weight:800; }
+    .brand-subtitle { display:block; margin-top:.05rem; color:var(--muted); font-size:.6rem; letter-spacing:.14em; }
+    .navigation { display:flex; gap:1.75rem; }
+    .navigation a { color:var(--muted); text-decoration:none; font-size:.87rem; font-weight:700; }
+    .navigation a:hover { color:var(--green); text-decoration:underline; }
+    .hero { display:grid; grid-template-columns:1.2fr 1fr; align-items:center; gap:clamp(2rem,6vw,5rem); padding-block:clamp(3.5rem,8vw,7rem) clamp(3.5rem,7vw,6rem); }
+    .eyebrow { color:var(--green); font-size:.72rem; font-weight:800; letter-spacing:.13em; }
+    .hero .eyebrow::before { content:""; display:inline-block; width:.4rem; height:.4rem; margin-right:.55rem; border-radius:50%; background:var(--green); vertical-align:middle; }
+    h1 { margin-top:1.2rem; font-size:clamp(2.25rem,4.7vw,3.65rem); line-height:1.3; letter-spacing:-.065em; }
+    .hero-description { max-width:31rem; margin-top:1.4rem; color:var(--muted); font-size:1rem; line-height:1.9; }
+    .hero-action { display:inline-flex; align-items:center; justify-content:space-between; gap:2rem; margin-top:1.7rem; padding:.8rem 1.25rem; border-radius:.3rem; background:var(--green); color:var(--white); text-decoration:none; font-size:.9rem; font-weight:750; transition:background .15s; }
+    .hero-action:hover { background:#1d493e; }
+    .tools { display:flex; gap:.55rem; flex-wrap:wrap; margin:1.4rem 0 0; padding:0; list-style:none; }
+    .tools li { border:1px solid var(--line); border-radius:999px; color:var(--muted); font-size:.74rem; }
+    .tools li:not(:has(a)), .tools a { padding:.2rem .6rem; }
+    .tools a { display:block; border-radius:inherit; color:var(--green); text-decoration:none; }
+    .tools a:hover, .tools a:focus-visible { background:var(--green-soft); text-decoration:underline; }
+    .focus-panel { padding:clamp(1.5rem,3.5vw,2.4rem); border:1px solid var(--line); border-radius:.6rem; background:var(--green-soft); }
+    .panel-label { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:.65rem; font-weight:750; letter-spacing:.12em; }
+    .panel-label::after { content:""; width:.45rem; height:.45rem; border-radius:50%; background:#b69756; }
+    .focus-panel h2 { margin-top:1.4rem; font-size:clamp(1.45rem,2.7vw,2.05rem); line-height:1.5; letter-spacing:-.045em; }
+    .journey { display:grid; grid-template-columns:1fr auto 1fr auto 1fr; align-items:center; gap:.4rem; margin-top:1.7rem; }
+    .journey-step { padding:.65rem .3rem; border:1px solid #c7d4c7; border-radius:.35rem; background:rgba(255,255,255,.5); text-align:center; }
+    .journey-step small { display:block; color:var(--muted); font-size:.62rem; letter-spacing:.07em; }
+    .journey-step strong { display:block; margin-top:.1rem; font-size:.85rem; }
+    .journey-arrow { color:#7e9587; font-size:.9rem; }
+    .focus-links { display:grid; gap:.65rem; margin-top:1.6rem; padding-top:1rem; border-top:1px solid #cdd7ca; }
+    .focus-links a { display:flex; align-items:center; justify-content:space-between; gap:.75rem; color:var(--muted); text-decoration:none; font-size:.78rem; }
+    .focus-links a:hover { color:var(--green); text-decoration:underline; }
+    .focus-links b { color:var(--ink); font-weight:750; }
+    .work { padding-block:1rem 4.5rem; }
+    .section-heading { display:flex; align-items:end; justify-content:space-between; gap:1.5rem; margin-bottom:1.5rem; }
+    .section-heading h2 { margin-top:.6rem; font-size:clamp(1.65rem,3.5vw,2.2rem); line-height:1.4; letter-spacing:-.045em; }
+    .section-description { color:var(--muted); font-size:.87rem; }
+    .project-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem; }
+    .project-card { --project-accent:var(--green); --project-soft:var(--green-soft); position:relative; display:flex; flex-direction:column; min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:.65rem; background:var(--white); }
+    .project-card:hover,.project-card:focus-within { border-color:var(--project-accent); }
+    .project-card.education { --project-accent:var(--purple); --project-soft:var(--purple-soft); }
+    .project-body { display:flex; flex-direction:column; flex:1; padding:1.6rem 1.6rem 1.4rem; }
+    .project-kicker { display:flex; align-items:center; justify-content:space-between; gap:.5rem; color:var(--project-accent); font-size:.68rem; font-weight:800; letter-spacing:.07em; }
+    .project-kind { padding:.15rem .5rem; border-radius:999px; background:var(--project-soft); font-size:.65rem; letter-spacing:0; }
+    .project-card h3 { margin-top:.9rem; font-size:clamp(1.35rem,2.5vw,1.8rem); line-height:1.45; letter-spacing:-.045em; }
+    .project-description { margin-top:.75rem; color:var(--muted); font-size:.9rem; }
+    .project-tags { display:flex; flex-wrap:wrap; gap:.4rem .65rem; margin:1rem 0 0; padding:0; list-style:none; color:var(--project-accent); font-size:.74rem; font-weight:700; }
+    .project-preview { margin-top:1.4rem; padding:1.1rem 1rem; border-radius:.45rem; background:var(--project-soft); }
+    .preview-heading { display:flex; align-items:baseline; justify-content:space-between; gap:.5rem; }
+    .preview-heading strong { font-size:.83rem; color:var(--project-accent); }
+    .preview-heading small { color:var(--muted); font-size:.65rem; white-space:nowrap; }
+    .mini-bars { display:grid; gap:.65rem; margin-top:.85rem; }
+    .mini-row { display:grid; grid-template-columns:9rem minmax(0,1fr) 3rem; align-items:center; gap:.6rem; font-size:.7rem; }
+    .mini-row > span:first-child { line-height:1.45; color:var(--muted); }
+    .bar-track { display:block; height:.45rem; background:rgba(50,70,55,.1); border-radius:999px; overflow:hidden; }
+    .bar-track > span { display:block; height:100%; border-radius:inherit; background:var(--project-accent); }
+    .mini-row b { text-align:right; color:var(--project-accent); font-size:.75rem; font-variant-numeric:tabular-nums; }
+    .preview-note { margin-top:.7rem; color:var(--muted); font-size:.65rem; }
+    .project-footer { margin-top:auto; padding-top:1.25rem; }
+    .project-link { display:flex; align-items:center; justify-content:space-between; padding-top:1rem; border-top:1px solid var(--line); color:var(--project-accent); font-size:.87rem; font-weight:800; text-decoration:none; }
+    .project-link:hover { text-decoration:underline; }
+    .project-link::after { content:""; position:absolute; inset:0; }
+    .about { padding-block:4.5rem; border-top:1px solid var(--line); background:#edf0e8; }
+    .about-grid { display:grid; grid-template-columns:1fr 1fr; gap:clamp(1.5rem,6vw,5rem); align-items:start; }
+    .about h2 { margin-top:.7rem; font-size:clamp(1.65rem,3.3vw,2.3rem); line-height:1.4; letter-spacing:-.045em; }
+    .about-intro { margin-top:1rem; color:var(--muted); font-size:.91rem; line-height:1.85; max-width:29rem; }
+    .about-approach-title { margin:1.35rem 0 .45rem; color:var(--green); font-size:.91rem; font-weight:700; }
+    .about-approach { margin:0; color:var(--muted); font-size:.88rem; line-height:1.85; max-width:29rem; }
+    .about-space { padding:1.5rem 1.7rem; border:1px solid #cfdbce; border-radius:.75rem; background:rgba(253,254,251,.8); }
+    .about-space h3 { font-size:.95rem; color:var(--green); }
+    .about-strengths { display:grid; gap:1rem; margin:1.2rem 0 0; padding:0; list-style:none; }
+    .about-strengths li { display:grid; grid-template-columns:2rem minmax(0,1fr); gap:.8rem; padding-top:1rem; border-top:1px solid var(--line); }
+    .about-number { display:grid; place-items:center; width:2rem; height:2rem; border-radius:50%; background:var(--green-soft); color:var(--green); font-size:.72rem; font-weight:700; }
+    .about-strengths h4 { margin:0; font-size:.93rem; font-weight:700; color:var(--ink); }
+    .about-strengths p { margin:.35rem 0 0; color:var(--muted); font-size:.86rem; line-height:1.75; }
+    .footer { display:flex; justify-content:space-between; gap:1rem; padding-block:1.4rem; color:var(--muted); font-size:.75rem; }
+    .footer a { text-decoration:none; }
+    .footer a:hover { text-decoration:underline; }
+    @media(max-width:60rem) { .hero { gap:2rem; } .mini-row { grid-template-columns:7.3rem minmax(0,1fr) 2.9rem; } .project-body { padding:1.2rem; } }
+    @media(max-width:48rem) { .container { width:calc(100% - 2.5rem); } .hero,.project-grid,.about-grid { grid-template-columns:1fr; } .hero { gap:2.25rem; } .hero-description { max-width:36rem; } .section-heading { align-items:start; flex-direction:column; gap:.5rem; } .work { padding-bottom:3rem; } .about { padding-block:3rem; } .mini-row { grid-template-columns:10rem minmax(0,1fr) 3.1rem; } }
+    @media(max-width:30rem) { .container { width:calc(100% - 2rem); } .topbar-inner { min-height:4.8rem; gap:.5rem; } .brand-title { font-size:.74rem; } .brand-subtitle { font-size:.5rem; } .brand-mark { width:2.2rem; height:2.2rem; } .navigation { gap:.8rem; } .navigation a { font-size:.76rem; } .hero { padding-top:3rem; } h1 { font-size:2.2rem; } .project-kicker { font-size:.6rem; } .project-kind { font-size:.6rem; } .mini-row { grid-template-columns:7.8rem minmax(0,1fr) 2.9rem; gap:.4rem; } .preview-heading { flex-wrap:wrap; } .focus-panel { padding:1.4rem; } .journey { gap:.25rem; } .journey-step strong { font-size:.8rem; } .footer { align-items:start; flex-direction:column; gap:.3rem; } }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .hero-action { transition:none; } }
+
+    .sns-preview .sns-gap { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-top:.8rem; padding:.55rem .8rem; border:1px solid #becfbe; border-radius:.35rem; background:rgba(253,254,251,.7); }
+    .sns-preview .sns-gap > span { color:var(--muted); font-size:.73rem; }
+    .sns-preview .sns-gap > strong { color:var(--green); font-size:1.6rem; line-height:1.2; font-variant-numeric:tabular-nums; }
+    .sns-preview .sns-gap strong span { margin-left:.15rem; font-size:.78rem; font-weight:700; }
+    .sns-preview .mini-bars { gap:.8rem; margin-top:1rem; }
+    .sns-preview .mini-row { grid-template-columns:minmax(0,1fr) auto; gap:.25rem .6rem; }
+    .sns-preview .mini-row > span:first-child { color:var(--ink); font-size:.75rem; }
+    .sns-preview .mini-row b { color:var(--ink); font-size:.98rem; line-height:1.35; }
+    .sns-preview .mini-row b small { margin-left:.12rem; font-size:.67rem; font-weight:500; }
+    .sns-preview .bar-track { grid-column:1 / -1; width:100%; height:.65rem; border-radius:.2rem; background:#d7e0d2; }
+    .sns-preview .bar-track > span { border-radius:inherit; background:#739c87; }
+    .sns-preview .highest .bar-track > span { background:var(--green); }
+    .sns-preview .highest b { color:var(--green); }
+    .sns-preview .lowest .bar-track > span { background:#97a596; }
+    .sns-preview .sns-axis { display:flex; justify-content:space-between; margin-top:.4rem; color:var(--muted); font-size:.6rem; font-variant-numeric:tabular-nums; }
+
+    .education-preview .preview-heading { flex-wrap:wrap; }
+    .education-preview .renewal-gap { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-top:.8rem; padding:.55rem .8rem; border:1px solid #d4c7df; border-radius:.35rem; background:rgba(253,254,251,.7); }
+    .education-preview .renewal-gap > span { color:var(--muted); font-size:.73rem; }
+    .education-preview .renewal-gap > strong { color:var(--purple); font-size:1.6rem; line-height:1.2; font-variant-numeric:tabular-nums; }
+    .education-preview .renewal-gap strong span { margin-left:.15rem; font-size:.78rem; font-weight:700; }
+    .education-preview .mini-bars { gap:.8rem; margin-top:1rem; }
+    .education-preview .mini-row { grid-template-columns:minmax(0,1fr) auto; gap:.25rem .6rem; }
+    .education-preview .mini-row > span:first-child { color:var(--ink); font-size:.75rem; }
+    .education-preview .mini-row > span:first-child small { margin-left:.5rem; color:var(--muted); font-size:.65rem; }
+    .education-preview .mini-row b { color:var(--purple); font-size:.98rem; line-height:1.35; }
+    .education-preview .mini-row b small { margin-left:.12rem; font-size:.67rem; font-weight:500; }
+    .education-preview .bar-track { grid-column:1 / -1; width:100%; height:.65rem; border-radius:.2rem; background:#ded4e5; }
+    .education-preview .bar-track > span { border-radius:inherit; background:#ae95bf; }
+    .education-preview .higher .bar-track > span { background:var(--purple); }
+    .education-preview .renewal-axis { display:flex; justify-content:space-between; margin-top:.4rem; color:var(--muted); font-size:.6rem; font-variant-numeric:tabular-nums; }
+    .education-preview .conversion-summary { margin-top:.6rem; }
+    .education-preview .renewal-summary-heading { margin-top:1rem; padding-top:.85rem; border-top:1px solid #d8cde0; }
+    .education-preview .conversion-rates { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.45rem; margin-top:.5rem; }
+    .education-preview .conversion-rates > div { padding:.4rem .2rem; border-radius:.3rem; background:rgba(253,254,251,.65); text-align:center; }
+    .education-preview .conversion-rates dt { color:var(--muted); font-size:.62rem; }
+    .education-preview .conversion-rates dd { color:var(--purple); font-size:.84rem; font-weight:800; font-variant-numeric:tabular-nums; }
+    @media(max-width:24rem) { .education-preview .conversion-rates { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  </style>
+</head>
+<body id="top">
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top" aria-label="포트폴리오 처음으로">
+        <span class="brand-mark" aria-hidden="true">DATA.</span>
+        <span><span class="brand-title">데이터 분석 포트폴리오</span><span class="brand-subtitle">DATA ANALYST PORTFOLIO</span></span>
+      </a>
+      <nav class="navigation" aria-label="주요 메뉴"><a href="#projects">프로젝트</a><a href="#about">About Me</a></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="container hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">USER BEHAVIOR → SERVICE EXPERIENCE</p>
+        <h1 id="hero-title">행동에서 단서를 찾고,<br>다음 선택으로 연결합니다.</h1>
+        <p class="hero-description">사용자가 서비스를 떠나거나 다시 찾는 이유를 살펴봅니다.<br>SNS의 재참여와 교육 플랫폼의 첫 결제·구독 갱신을 분석한 두 프로젝트를 소개합니다.</p>
+        <a class="hero-action" href="#projects">프로젝트 살펴보기 <span aria-hidden="true">↓</span></a>
+        <ul class="tools" aria-label="사용 도구와 분석 방법"><li>SQL</li><li>Python</li><li><a href="learning-portfolio-web/index.html#tableau-dashboard">Tableau 대시보드 <span aria-hidden="true">↗</span></a></li><li>사용자 세분화</li><li>행동 분석</li></ul>
+      </div>
+      <aside class="focus-panel" aria-labelledby="focus-title">
+        <p class="panel-label">TWO PROJECTS · ONE QUESTION</p>
+        <h2 id="focus-title">한 번의 이용이<br>다음 행동으로 이어지려면?</h2>
+        <div class="journey" aria-label="사용자 행동을 살펴보는 세 단계">
+          <div class="journey-step"><small>01</small><strong>첫 참여</strong></div><span class="journey-arrow" aria-hidden="true">→</span>
+          <div class="journey-step"><small>02</small><strong>다시 참여</strong></div><span class="journey-arrow" aria-hidden="true">→</span>
+          <div class="journey-step"><small>03</small><strong>계속 이용</strong></div>
+        </div>
+        <div class="focus-links">
+          <a href="sns-portfolio-web/index.html"><span><b>익명 SNS</b> · 사용자 행동·질문 반응 분석</span><span aria-hidden="true">↗</span></a>
+          <a href="learning-portfolio-web/index.html"><span><b>온라인 교육</b> · 무료체험 폐지 전후 성과 분석</span><span aria-hidden="true">↗</span></a>
+        </div>
+      </aside>
+    </section>
+
+    <section class="container work" id="projects" aria-labelledby="projects-title">
+      <header class="section-heading">
+        <div><p class="eyebrow">SELECTED PROJECTS</p><h2 id="projects-title">두 서비스, 두 가지 분석</h2></div>
+        <p class="section-description">문제 배경부터 분석 과정, 발견과 제안까지</p>
+      </header>
+      <div class="project-grid">
+        <article class="project-card" aria-labelledby="sns-title">
+          <div class="project-body">
+            <p class="project-kicker"><span>01 / RETENTION &amp; ENGAGEMENT</span><span class="project-kind">익명 SNS</span></p>
+            <h3 id="sns-title">리텐션 개선을 위한<br>사용자 행동·질문 반응 분석</h3>
+            <p class="project-description">초기 행동 군집과 질문별 후속 반응을 비교했습니다. 투표 관계에서 재참여의 단서를 찾고, 받은 투표를 다음 행동으로 연결하는 기능을 제안했습니다.</p>
+            <ul class="project-tags" aria-label="SNS 분석 방법"><li>K-means 군집화</li><li>질문 카테고리 분류</li><li>기능·실험 설계</li></ul>
+            <figure class="project-preview sns-preview"><figcaption class="preview-heading"><strong>초기 유형별 후속 활동일수</strong><small>이후 23일 · 평균</small></figcaption><div class="sns-gap"><span>최대·최소 군집 평균 차이</span><strong>7.4<span>일</span></strong></div><div class="mini-bars"><div class="mini-row highest"><span>고활동·투표 상대 다양형</span><b>15.0<small>일</small></b><span class="bar-track" aria-hidden="true"><span style="width:75%"></span></span></div><div class="mini-row "><span>투표 수신 중심 관계형</span><b>12.5<small>일</small></b><span class="bar-track" aria-hidden="true"><span style="width:62.5%"></span></span></div><div class="mini-row "><span>투표 발신 중심형</span><b>9.5<small>일</small></b><span class="bar-track" aria-hidden="true"><span style="width:47.5%"></span></span></div><div class="mini-row lowest"><span>저활동형</span><b>7.6<small>일</small></b><span class="bar-track" aria-hidden="true"><span style="width:38%"></span></span></div></div><div class="sns-axis" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span>15</span><span>20일</span></div><p class="preview-note">투표 발·수신 발생일 기준 · 군집별 평균 · 0~20일</p></figure>
+            <div class="project-footer"><a class="project-link" href="sns-portfolio-web/index.html" aria-label="익명 SNS 프로젝트 자세히 보기">프로젝트 자세히 보기 <span aria-hidden="true">↗</span></a></div>
+          </div>
+        </article>
+        <article class="project-card education" aria-labelledby="education-title">
+          <div class="project-body">
+            <p class="project-kicker"><span>02 / CONVERSION &amp; RENEWAL</span><span class="project-kind">온라인 교육 플랫폼</span></p>
+            <h3 id="education-title">무료체험 폐지 전후<br/>성과 분석 및 매출 개선 방향 탐색</h3>
+            <p class="project-description">콘텐츠 경험과 레슨 완료 수로 4개 세그먼트를 비교했습니다. 첫 결제 전환의 차이와 결제 후 학습 활동일수별 갱신 패턴을 살펴봤습니다.</p>
+            <ul class="project-tags" aria-label="교육 플랫폼 분석 방법"><li>행동 세그먼트</li><li>첫 결제·갱신 분석</li><li>온보딩 제안</li></ul>
+            <figure class="project-preview education-preview"><figcaption class="preview-heading"><strong>초기 행동별 첫 결제율</strong><small>최종 4개 세그먼트</small></figcaption><div class="conversion-summary"><dl class="conversion-rates"><div><dt>무행동형</dt><dd>1.08%</dd></div><div><dt>탐색형</dt><dd>10.98%</dd></div><div><dt>약한 학습형</dt><dd>3.37%</dd></div><div><dt>강한 학습형</dt><dd>17.41%</dd></div></dl></div><div class="preview-heading renewal-summary-heading"><strong>학습 활동일수별 60일 내 구독 갱신율</strong><small>월간 플랜 · 구간 요약</small></div><div class="renewal-gap"><span>두 활동 구간의 갱신율 차이</span><strong>16.4<span>%p</span></strong></div><div class="mini-bars"><div class="mini-row lower"><span>학습 0~3일<small>696명</small></span><b>55.9<small>%</small></b><span aria-hidden="true" class="bar-track"><span style="width:55.9%"></span></span></div><div class="mini-row higher"><span>학습 4일 이상<small>2,494명</small></span><b>72.3<small>%</small></b><span aria-hidden="true" class="bar-track"><span style="width:72.3%"></span></span></div></div><div aria-hidden="true" class="renewal-axis"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div><p class="preview-note">폐지 이후 월간 첫 결제자 3,190명 · 결제 후 학습 활동일수 기준<br/>대상 기간을 제한해 60일 후속 관찰 확보</p></figure>
+            <div class="project-footer"><a class="project-link" href="learning-portfolio-web/index.html" aria-label="온라인 교육 플랫폼 프로젝트 자세히 보기">프로젝트 자세히 보기 <span aria-hidden="true">↗</span></a></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-title">
+<div class="container about-grid">
+<div class="about-story">
+<p class="eyebrow">ABOUT ME</p>
+<h2 id="about-title">사용자의 다음 행동을<br/>궁금해합니다.</h2>
+<p class="about-intro">어떤 목표와 경험이 사용자를 다시 참여하게 하고, 지속적인 이용과 결제로 이어지게 할까요? 사용자 행동의 차이를 데이터로 살펴보고, 서비스가 도울 수 있는 지점을 찾고 싶습니다.</p>
+<h3 class="about-approach-title">제가 분석을 풀어가는 방식</h3>
+<p class="about-approach">문제의 단서에서 비교할 행동을 정하고, 비율과 대상 규모를 함께 살핍니다. 관찰한 차이를 바탕으로 누구의 어떤 경험을 바꿔볼지 고민합니다.</p>
+</div>
+<div class="about-space" aria-labelledby="about-skills-title">
+<h3 id="about-skills-title">핵심 역량</h3>
+<ul class="about-strengths">
+<li><span class="about-number" aria-hidden="true">01</span><div><h4>SQL · 데이터 추출과 집계</h4><p>로그를 추출·조인·집계하고, 분석 대상과 지표의 기준을 확인합니다.</p></div></li>
+<li><span class="about-number" aria-hidden="true">02</span><div><h4>Python · 사용자 행동 분석</h4><p>군집별 특성과 후속 행동을 비교하고, 결제·갱신 패턴을 분석합니다.</p></div></li>
+<li><span class="about-number" aria-hidden="true">03</span><div><h4>분석을 개선 가설로 연결</h4><p>기능·콘텐츠 개선 방향을 제안하고, 효과를 확인할 검증 지표를 정리합니다.</p></div></li>
+</ul>
+</div>
+</div>
+</section>
+  </main>
+  <footer class="container footer"><p>DATA ANALYST PORTFOLIO · 사용자 행동과 서비스 경험</p><a href="#top">맨 위로 ↑</a></footer>
+</body>
+</html>

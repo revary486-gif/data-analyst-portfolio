@@ -1,0 +1,77 @@
+[
+  {
+    "id": "py-monthly",
+    "language": "python",
+    "label": "01 · 월간 유저 추출과 일수별 갱신율",
+    "title": "대상을 고정하고, 일수별 지표를 집계",
+    "purpose": "폐지 이후 월간 첫 결제자를 선택하고 활동일수별 유저 수와 기간별 갱신자를 집계했습니다.",
+    "input": "입력: final_retention — 유저당 1행인 구독 분석 마트",
+    "origin": "Python 분석 · 원본 로직 정리",
+    "scope": "코랩의 월간 필터·집계 로직을 변수명과 비율 표시 방식 중심으로 정리했습니다. 본문 분석은 대상 기간 선정으로 60일 후속 관찰 기간을 확보했습니다.",
+    "filename": "python-01-monthly-summary.py",
+    "code": "# 전제: final_retention은 유저당 1행인 분석 마트\nmonthly_users = final_retention.loc[\n    final_retention[\"period_group\"].eq(\"post_free_trial_removed\") & final_retention[\"first_plan_price\"].lt(100000)\n].copy()\n\ndaily_summary = monthly_users.groupby(\"active_learning_days_postpay_30d\").agg(\n    유저_수=(\"user_id\", \"count\"),\n    갱신자_30일=(\"renewed_30d\", \"sum\"),\n    갱신자_60일=(\"renewed_60d\", \"sum\"),\n    갱신자_90일=(\"renewed_90d\", \"sum\"),\n).reset_index()\n\nfor period in (30, 60, 90):\n    daily_summary[f\"갱신율_{period}일\"] = (daily_summary[f\"갱신자_{period}일\"] / daily_summary[\"유저_수\"] * 100).round(1)\n\ndaily_summary"
+  },
+  {
+    "id": "py-segment",
+    "language": "python",
+    "label": "02 · 활동 구간 분류와 갱신율 비교",
+    "title": "분류 기준을 함수로 만들고 그룹별 비율 비교",
+    "purpose": "학습 활동일수를 0~3일과 4일 이상으로 나눈 뒤, 각 그룹의 인원과 갱신자를 합산해 비교했습니다.",
+    "input": "입력: 01번 코드의 daily_summary — 활동일수별 집계",
+    "origin": "Python 분석 · 원본 로직 정리",
+    "scope": "현재 본문의 0~3일 / 4일 이상 기준입니다. 갱신율은 일수별 비율의 평균이 아니라 갱신자 합계 ÷ 유저 합계로 계산합니다.",
+    "filename": "python-02-renewal-groups.py",
+    "code": "# 먼저 01번의 월간 유저·일수별 집계 코드를 실행\ndef activity_group(days):\n    if 0 <= days <= 3:\n        return \"0~3일\"\n    elif 4 <= days <= 32:\n        return \"4일 이상\"\n    return \"확인 필요\"\n\ngroup_input = daily_summary.copy()\ngroup_input[\"활동_구간\"] = group_input[\"active_learning_days_postpay_30d\"].apply(lambda x: activity_group(x))\n\ngroup_summary = group_input.groupby(\"활동_구간\").agg(\n    유저_수=(\"유저_수\", \"sum\"),\n    갱신자_60일=(\"갱신자_60일\", \"sum\"),\n).reindex([\"0~3일\", \"4일 이상\"]).reset_index()\n\ngroup_summary[\"갱신율_60일\"] = (group_summary[\"갱신자_60일\"] / group_summary[\"유저_수\"] * 100).round(1)\n\ngroup_summary"
+  },
+  {
+    "id": "py-cut",
+    "language": "python",
+    "label": "03 · pd.cut으로 행동 조합별 첫 결제율 탐색",
+    "title": "행동 여부를 구간화하고 교차 집계",
+    "purpose": "레슨 완료 여부와 콘텐츠 조회 여부를 각각 구간화하고, 두 행동 조합별 첫 결제율을 탐색했습니다.",
+    "input": "입력: post_user_activation_payment_dm — 폐지 이후 가입자 단위 마트",
+    "origin": "Python 분석 · 별도 탐색",
+    "scope": "이 코드는 콘텐츠 조회 여부만 사용합니다. 본문의 통합 콘텐츠 경험 기준이나 최종 4개 세그먼트를 그대로 재현하는 코드는 아닙니다.",
+    "filename": "python-03-behavior-cross-summary.py",
+    "code": "import pandas as pd\n\n# 전제: 입력 마트는 유저당 1행\nexploration = post_user_activation_payment_dm[[\n    \"user_id\", \"paid_30d\", \"lesson_complete_prepay_7d\", \"unique_content_view_7d\"\n]].copy()\n\nfor source, target in [(\"lesson_complete_prepay_7d\", \"레슨_완료\"), (\"unique_content_view_7d\", \"콘텐츠_조회\")]:\n    exploration[target] = pd.cut(exploration[source], bins=[-1, 0, float(\"inf\")], labels=[\"0회\", \"1회 이상\"])\n\ncross_summary = exploration.groupby([\"레슨_완료\", \"콘텐츠_조회\"], observed=False).agg(\n    유저_수=(\"user_id\", \"nunique\"),\n    결제자_수=(\"paid_30d\", \"sum\"),\n    첫_결제율=(\"paid_30d\", \"mean\"),\n).reset_index()\n\ncross_summary[\"첫_결제율\"] = (cross_summary[\"첫_결제율\"] * 100).round(2)\n\ncross_summary"
+  },
+  {
+    "id": "sql-learning",
+    "language": "sql",
+    "label": "01 · 결제 후 학습 활동일수 집계",
+    "title": "이벤트 기록을 유저별 학습 지표로 요약",
+    "purpose": "결제자 기준 테이블에 학습 이벤트를 연결해 활동 날짜 수와 레슨 완료 수를 집계하는 팀 마트 쿼리입니다.",
+    "input": "입력: 첫 결제자 요약, 결제 이후 학습 이벤트 임시 테이블",
+    "origin": "SQL · 팀 마트 원본 발췌",
+    "scope": "원본 9번의 대표 지표만 발췌했습니다. 학습 이벤트 테이블은 앞 단계에서 결제 후 구간으로 제한해 생성하며, 시간 경계는 분석 기준과 맞춰 확인합니다.",
+    "sourceLabel": "팀 SQL 원본 9번",
+    "filename": "sql-01-learning-summary.sql",
+    "code": "-- 입력 테이블은 앞 단계에서 생성된 팀 마트 요약·이벤트 테이블\nSELECT\n    fp.user_id,\n    COUNT(DISTINCT le.event_date) AS active_learning_days_postpay_30d,\n    SUM(\n        CASE\n            WHEN le.event_name = 'complete_lesson'\n             AND le.event_time < DATE_ADD(fp.first_payment_time, INTERVAL 31 DAY)\n            THEN 1 ELSE 0\n        END\n    ) AS lesson_complete_postpay_30d\nFROM tmp_first_payment_base AS fp\nLEFT JOIN tmp_learning_events_after_payment AS le\n    ON fp.user_id = le.user_id\nGROUP BY fp.user_id, fp.first_payment_time;"
+  },
+  {
+    "id": "sql-join",
+    "language": "sql",
+    "label": "02 · 유저별 요약 테이블 결합",
+    "title": "지표를 먼저 요약한 뒤 유저 단위로 연결",
+    "purpose": "첫 결제자·학습·갱신 요약을 유저 ID로 결합해 후속 분석에서 사용할 지표를 모으는 팀 마트 쿼리입니다.",
+    "input": "입력: 각 테이블이 유저당 1행인 첫 결제·학습·갱신 요약",
+    "origin": "SQL · 팀 마트 원본 발췌",
+    "scope": "원본 10번의 결합 구조를 발췌했습니다. 유저당 1행인 입력인지 확인해야 JOIN 뒤의 행 수가 늘어나지 않습니다. 본문 월간 코호트 필터는 이후 분석에서 적용했습니다.",
+    "sourceLabel": "팀 SQL 원본 10번",
+    "filename": "sql-02-user-mart-join.sql",
+    "code": "-- 전제: 각 요약 테이블은 user_id당 1행\nSELECT\n    fp.user_id,\n    fp.first_payment_time,\n    fp.first_plan_price,\n    fp.can_observe_60d,\n    COALESCE(pl.active_learning_days_postpay_30d, 0) AS active_learning_days_postpay_30d,\n    COALESCE(rs.renewed_60d, 0) AS renewed_60d\nFROM tmp_first_payment_base AS fp\nLEFT JOIN tmp_postpay_learning_summary AS pl\n    ON fp.user_id = pl.user_id\nLEFT JOIN tmp_renew_summary AS rs\n    ON fp.user_id = rs.user_id;"
+  },
+  {
+    "id": "sql-observation",
+    "language": "sql",
+    "label": "03 · 관측 기간을 고려한 60일 갱신율",
+    "title": "관찰 가능한 유저로 분자와 분모를 통일",
+    "purpose": "60일 추적 가능한 유저만 갱신율의 분자·분모에 포함하는 팀 마트의 전후 비교 쿼리입니다.",
+    "input": "입력: 관측 가능 플래그가 포함된 유저 단위 리텐션 마트",
+    "origin": "SQL · 팀 마트 원본 발췌",
+    "scope": "원본 12번의 60일 갱신율 부분입니다. 전후 비교용 쿼리이며 현재 본문 월간 유저 수치를 재현하는 쿼리는 아닙니다. 본문은 대상 기간 선정으로 60일 후속 관찰 기간을 확보했습니다.",
+    "sourceLabel": "팀 SQL 원본 12번",
+    "filename": "sql-03-observable-renewal-rate.sql",
+    "code": "SELECT\n    CASE\n        WHEN is_pre_retention_comparable = 1 THEN 'pre'\n        WHEN is_post_retention_comparable = 1 THEN 'post'\n        ELSE 'other'\n    END AS compare_group,\n    COUNT(*) AS users,\n    ROUND(\n        SUM(CASE WHEN can_observe_60d = 1 THEN renewed_60d ELSE 0 END)\n        / NULLIF(SUM(can_observe_60d), 0) * 100,\n        2\n    ) AS renewed_60d_rate_observable\nFROM tmp_dm_user_subscription_retention_core\nWHERE is_pre_retention_comparable = 1\n   OR is_post_retention_comparable = 1\nGROUP BY compare_group;"
+  }
+]

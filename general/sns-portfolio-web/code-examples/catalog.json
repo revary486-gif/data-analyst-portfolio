@@ -1,0 +1,74 @@
+[
+  {
+    "id": "py-profile",
+    "language": "python",
+    "label": "01 · 군집별 프로파일링",
+    "title": "군집별 프로파일링",
+    "purpose": "군집별 투표·활동일수·관계 지표의 평균과 중앙값을 집계해 행동 특성을 비교합니다.",
+    "input": "입력: cluster_base_B · 초기 7일 군집 라벨이 있는 유저별 테이블",
+    "origin": "Python · 팀 분석 코드 발췌",
+    "scope": "팀 노트북의 프로파일 집계 방식입니다. 군집 학습 과정과 본문 수치의 전체 재현 코드는 포함하지 않습니다.",
+    "filename": "python-cluster-profile.py",
+    "code": "# 입력: 초기 7일 군집 라벨이 있는 유저별 테이블\ninitial_profile_cols = [\n    'vote_count_7d', 'received_ping_count_7d', 'active_days_7d',\n    'voted_to_uniq_7d', 'received_from_uniq_7d', 'reciprocal_uniq_7d',\n    'relation_union_7d', 'reciprocal_ratio_7d', 'relation_direction_7d'\n]\ninitial_profile = cluster_base_B.groupby(\n    ['cluster_B', 'cluster_type']\n)[initial_profile_cols].agg(['mean', 'median'])\n\ndisplay(initial_profile.round(2))"
+  },
+  {
+    "id": "py-category",
+    "language": "python",
+    "label": "02 · 카테고리별 반응 비율",
+    "title": "카테고리별 반응 비율",
+    "purpose": "초성 오픈·답장·투표 확인 비율을 지표별 유효 분모에 맞춰 계산했습니다.",
+    "input": "입력: question_df · 질문·투표 레코드",
+    "origin": "Python · 질문 반응 분석",
+    "scope": "레코드 기준 비율입니다. 고유 유저 비율과 구분하며, 분모가 0이면 결측으로 남깁니다.",
+    "filename": "python-01-category-reaction.py",
+    "code": "import pandas as pd\n\n# 입력: 질문·투표 레코드 테이블 question_df\nreaction = question_df.copy()\nfor col in [\"status_snapshot\", \"answer_status_snapshot\"]:\n    reaction[col] = reaction[col].astype(\"string\").str.strip().str.upper()\nread_values = pd.to_numeric(reaction[\"has_read_snapshot\"], errors=\"coerce\")\n\nreaction = reaction.assign(\n    is_initial_open=reaction[\"status_snapshot\"].eq(\"I\").fillna(False),\n    is_answered=reaction[\"answer_status_snapshot\"].isin([\"A\", \"P\"]),\n    is_valid_answer=reaction[\"answer_status_snapshot\"].isin([\"N\", \"A\", \"P\"]),\n    is_read=read_values.eq(1).fillna(False),\n    is_valid_read=read_values.isin([0, 1]),\n)\ncategory_summary = reaction.groupby(\n    \"question_category\", as_index=False, observed=True, dropna=False\n).agg(\n    total_cnt=(\"question_record_id\", \"size\"),\n    initial_open_cnt=(\"is_initial_open\", \"sum\"),\n    answered_cnt=(\"is_answered\", \"sum\"),\n    valid_answer_cnt=(\"is_valid_answer\", \"sum\"),\n    read_cnt=(\"is_read\", \"sum\"),\n    valid_read_cnt=(\"is_valid_read\", \"sum\"),\n)\n\nfor metric, numerator, denominator in [\n    (\"초성 오픈율\", \"initial_open_cnt\", \"total_cnt\"),\n    (\"답장 비율\", \"answered_cnt\", \"valid_answer_cnt\"),\n    (\"투표 확인율\", \"read_cnt\", \"valid_read_cnt\"),\n]:\n    category_summary[metric] = (\n        category_summary[numerator].div(category_summary[denominator].where(\n            category_summary[denominator].gt(0))) * 100\n    ).round(2)\n\ncategory_summary"
+  },
+  {
+    "id": "py-time",
+    "language": "python",
+    "label": "03 · 시간대·평일/휴일 분류",
+    "title": "시간대·평일/휴일 분류",
+    "purpose": "시간대와 대한민국 주말·공휴일 여부를 분류해 후속 반응의 추가 탐색에 활용했습니다.",
+    "input": "입력: question_df의 vote_hour·vote_date · 사용 패키지: pandas, holidays",
+    "origin": "Python · 추가 탐색",
+    "scope": "투표 발생 시간대 기준이며 반응 발생 시각을 뜻하지 않습니다. 평일·휴일은 실제 학교별 등교일과 구분합니다.",
+    "filename": "python-02-time-day-classification.py",
+    "code": "import pandas as pd\n\nimport holidays\n\ndef label_vote_time(hour):\n    if pd.isna(hour):\n        return pd.NA\n    hour = int(hour)\n    if hour >= 20 or hour < 1:\n        return '20시~1시'\n    elif hour < 7:\n        return '1시~7시'\n    elif hour < 15:\n        return '7시~15시'\n    elif hour < 20:\n        return '15시~20시'\n    return pd.NA\nquestion_df['vote_time_band'] = pd.to_numeric(question_df['vote_hour'], errors='coerce').map(label_vote_time)\nvote_dates = pd.to_datetime(question_df['vote_date'], errors='coerce')\nyears = vote_dates.dropna().dt.year.unique()\nkr_holidays = holidays.KR(years=years)\nis_weekend = vote_dates.dt.dayofweek >= 5\nis_public_holiday = vote_dates.map(lambda date: date.date() in kr_holidays if pd.notna(date) else False)\nquestion_df['day_type'] = (is_weekend | is_public_holiday).map({True: '휴일', False: '평일'}).astype('string')\nquestion_df.loc[vote_dates.isna(), 'day_type'] = pd.NA\nquestion_df[['vote_date', 'vote_hour', 'vote_time_band', 'day_type']].head()"
+  },
+  {
+    "id": "sql-cohort",
+    "language": "sql",
+    "label": "01 · 분석 대상과 데이터 범위 확인",
+    "title": "분석 대상과 데이터 범위 확인",
+    "purpose": "전체 계정·투표 발신자·10개 학교 가입자를 구분하고, 같은 학교의 발신 기록이 없는 가입자를 함께 집계합니다.",
+    "input": "입력: 전체 사용자·투표 기록·10개 학교 사용자 테이블 · BigQuery",
+    "origin": "SQL · 분석 범위 집계안",
+    "scope": "발표자료와 저장된 집계 결과를 참고해 정리한 재집계 쿼리입니다. 현재 환경에서는 재실행하지 않았으며, 테이블명은 공개용 예시입니다. 기록 연결 비율은 서비스 참여율과 구분합니다.",
+    "filename": "sql-cohort-scope.sql",
+    "code": "-- BigQuery · 공개용 예시 테이블명\n-- 기존 분석의 대상 선정 흐름을 확인하는 재집계 쿼리\nWITH all_users AS (\n    SELECT DISTINCT id AS user_id FROM `project.preprocessed.user` WHERE id IS NOT NULL\n), voters AS (\n    SELECT DISTINCT user_id FROM `project.preprocessed.question_record` WHERE user_id IS NOT NULL\n), cohort AS (\n    SELECT DISTINCT id AS user_id FROM `project.ten_preprocessed.user` WHERE id IS NOT NULL\n), cohort_flags AS (\n    SELECT c.user_id, v.user_id IS NOT NULL AS has_vote_record\n    FROM cohort c LEFT JOIN voters v USING (user_id)\n)\nSELECT\n    (SELECT COUNT(*) FROM all_users) AS total_users, (SELECT COUNT(*) FROM voters) AS recorded_voters,\n    (SELECT COUNT(*) FROM all_users JOIN voters USING (user_id)) AS matched_voters,\n    COUNT(*) AS selected_school_users, COUNTIF(has_vote_record) AS users_with_vote_record,\n    COUNTIF(NOT has_vote_record) AS users_without_vote_record,\n    ROUND(SAFE_DIVIDE(\n        (SELECT COUNT(*) FROM all_users JOIN voters USING (user_id)), (SELECT COUNT(*) FROM all_users)\n    ) * 100, 2) AS record_coverage_pct\nFROM cohort_flags;"
+  },
+  {
+    "id": "sql-array",
+    "language": "sql",
+    "label": "02 · 초대 사용자 배열 펼치기",
+    "title": "초대 사용자 배열 펼치기",
+    "purpose": "배열에 저장된 초대 사용자 ID를 한 행씩 펼쳐 관계 데이터를 다룰 수 있도록 정리했습니다.",
+    "input": "입력: accounts_user_contacts · BigQuery",
+    "origin": "SQL · 전처리 코드 발췌",
+    "scope": "테이블명은 공개용 예시입니다. 초대 기록은 실제 친구 관계와 구분하며, 빈 배열·NULL인 원본 행은 펼친 결과에서 제외됩니다.",
+    "filename": "sql-01-expand-invite-array.sql",
+    "code": "-- BigQuery · 공개용 예시 테이블명\nSELECT\n    a.id,\n    a.contacts_count,\n    a.user_id,\n    CAST(invite_user_id AS INT64) AS invite_user_id\nFROM `project.dataset.accounts_user_contacts` AS a\nCROSS JOIN UNNEST(\n    JSON_VALUE_ARRAY(a.invite_user_id_list)\n) AS invite_user_id;"
+  },
+  {
+    "id": "sql-share",
+    "language": "sql",
+    "label": "03 · 질문별 기록 비중",
+    "title": "질문별 기록 비중",
+    "purpose": "질문별 투표 기록 수를 집계하고 윈도 함수로 전체 기록에서 차지하는 비중을 계산했습니다.",
+    "input": "입력: accounts_userquestionrecord · MySQL",
+    "origin": "SQL · 탐색 코드 발췌",
+    "scope": "원본의 질문별 집계 부분입니다. 기록 구성비이며, 노출을 보정한 선호도나 카테고리별 후속 반응 비율과 구분합니다.",
+    "filename": "sql-02-question-record-share.sql",
+    "code": "-- MySQL · 질문별 기록 집계 부분 발췌\nSELECT\n    question_id,\n    COUNT(*) AS cnt,\n    ROUND(\n        COUNT(*) / SUM(COUNT(*)) OVER(),\n        4\n    ) * 100 AS ratio\nFROM final.accounts_userquestionrecord\nGROUP BY question_id\nORDER BY ratio DESC;"
+  }
+]

@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="초기 이탈이 높았던 익명 SNS에서 사용자 행동과 질문 반응을 분석해 재참여 방안을 제안한 프로젝트">
+  <title>리텐션 개선을 위한 사용자 행동·질문 반응 분석 | 데이터 분석 포트폴리오</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #203530;
+      --muted: #475650;
+      --paper: #f4f5ef;
+      --white: #fdfdf9;
+      --line: #cdd7cf;
+      --accent: #285e51;
+      --accent-soft: #e7eee5;
+      --width: 70rem;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 1.25rem; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif;
+      line-height: 1.7;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid #367466; outline-offset: 4px; }
+    p, h1, h2, h3, figure, dl, dd { margin: 0; }
+    .container { width: min(var(--width), calc(100% - 3rem)); margin-inline: auto; }
+    .skip-link { position: absolute; left: 1rem; top: -6rem; z-index: 3; padding: .5rem 1rem; background: var(--white); }
+    .skip-link:focus { top: .5rem; }
+
+    .topbar { border-bottom: 1px solid var(--line); background: var(--white); }
+    .topbar-inner { min-height: 4.75rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+    .brand { font-weight: 800; text-decoration: none; white-space: nowrap; }
+    .navigation { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; }
+    .navigation a { padding-block: .25rem; text-decoration: none; font-size: .91rem; font-weight: 700; color: var(--muted); }
+    .navigation a:hover { color: var(--accent); text-decoration: underline; }
+
+    .hero { padding-block: clamp(2.75rem, 7vw, 5.6rem) 2.5rem; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 5vw, 5rem); }
+    .eyebrow { color: var(--accent); font-size: .86rem; font-weight: 800; letter-spacing: .07em; }
+    h1 { font-size: clamp(2.3rem, 5.1vw, 4.4rem); line-height: 1.14; letter-spacing: -.065em; margin: .6rem 0 1.25rem; }
+    .hero-intro { max-width: 32rem; color: var(--muted); font-size: clamp(1rem, 1.5vw, 1.17rem); }
+    .hero-link { display: inline-block; margin-top: 1.3rem; color: var(--accent); font-weight: 750; text-underline-offset: .28em; }
+    .finding { background: var(--accent-soft); padding: clamp(1.35rem, 3.5vw, 2.55rem); border: 1px solid var(--line); border-radius: .8rem; }
+    .finding-label { color: var(--accent); font-size: .88rem; font-weight: 800; }
+    .finding h2 { color: var(--accent); font-size: clamp(2.85rem, 6vw, 4.65rem); line-height: 1; letter-spacing: -.055em; margin-block: .58rem .55rem; }
+    .finding-note { color: var(--muted); font-weight: 700; }
+    .metadata { display: grid; grid-template-columns: 1fr 1fr 1.35fr; margin-top: 2.75rem; border-block: 1px solid var(--line); }
+    .metadata > div { padding: 1rem 1rem 1rem 0; }
+    .metadata dt { font-size: .82rem; color: var(--muted); }
+    .metadata dd { font-weight: 800; }
+    .metadata .project-period { display:block; margin-top:.3rem; color:var(--muted); font-size:.78rem; font-weight:400; }
+    .metadata .project-contribution { display:block; font-size:1rem; font-weight:700; line-height:1.6; }
+
+    .article { background: var(--white); }
+    .article section { padding-block: clamp(2.5rem, 5.5vw, 4.25rem); border-bottom: 1px solid var(--line); }
+    .section-head { max-width: 54rem; margin-bottom: 1.35rem; }
+    .section-head h2 { font-size: clamp(1.75rem, 3.5vw, 2.7rem); line-height: 1.25; letter-spacing: -.045em; margin-top: .32rem; }
+    .section-head p:not(.eyebrow) { color: var(--muted); margin-top: .85rem; }
+    .split, .track-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2rem); }
+    .split { align-items: start; }
+    .context-copy { max-width: 29rem; color: var(--muted); }
+    .context-cues { margin-top: 1rem; padding: .92rem 1rem; background: var(--accent-soft); border-left: .2rem solid var(--accent); }
+    .context-cues dt { color: var(--muted); font-size: .85rem; }
+    .context-cues dd { font-weight: 750; }
+    .context-intro { max-width: 53rem; color: var(--muted); margin-bottom: 1.5rem; }
+    .context-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .context-chart { min-width: 0; padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid var(--line); border-radius: .75rem; background: var(--paper); }
+    .context-chart h3 { font-size: 1.12rem; line-height: 1.4; }
+    .chart-subtitle { color: var(--muted); font-size: .85rem; margin-top: .35rem; }
+    .context-chart figcaption { color: var(--muted); font-size: .78rem; margin-top: 1rem; }
+    .retention-plot { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: .35rem; margin-top: 1.7rem; }
+    .retention-axis { height: 12.5rem; display: flex; flex-direction: column; justify-content: space-between; color: var(--muted); font-size: .72rem; line-height: 1; text-align: right; padding-right: .25rem; white-space: nowrap; }
+    .retention-columns { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(.4rem, 1.2vw, .9rem); padding-inline: .25rem; }
+    .retention-column { min-width: 0; text-align: center; }
+    .retention-track { height: 12.5rem; position: relative; display: flex; align-items: end; background: repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 25%); }
+    .retention-bar { width: 100%; height: var(--rate); background: var(--accent); border-radius: .35rem .35rem 0 0; position: relative; }
+    .retention-value { position: absolute; bottom: calc(var(--rate) + .35rem); left: 50%; transform: translateX(-50%); font-size: clamp(.73rem, 1.2vw, .91rem); font-weight: 800; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .retention-column:last-child .retention-bar { background: #759887; }
+    .retention-period { display: block; margin-top: .5rem; color: var(--ink); font-size: .8rem; font-weight: 800; }
+    .retention-window { display: block; margin-top: .2rem; color: var(--muted); font-size: .7rem; line-height: 1.4; }
+    .retention-note { color: var(--muted); font-size: .78rem; margin-top: .9rem; }
+    .exit-chart { display: grid; grid-template-columns: minmax(8rem, .85fr) minmax(0, 1.15fr); gap: 1.1rem; align-items: center; min-height: 17rem; padding-block: 1.5rem .5rem; }
+    .exit-donut { aspect-ratio: 1; width: 100%; max-width: 13rem; justify-self: center; border-radius: 50%; background: conic-gradient(var(--accent) 0 20.4%, #759887 20.4% 39%, #a6b3a8 39% 41.9%, #c3cdc2 41.9% 43%, #e1e6dd 43% 100%); position: relative; }
+    .exit-donut::before { content: ""; position: absolute; inset: 25%; border-radius: 50%; background: var(--paper); }
+    .exit-donut-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; line-height: 1.3; }
+    .exit-donut-center strong { color: var(--accent); font-size: clamp(1.65rem, 3vw, 2.3rem); }
+    .exit-donut-center span { color: var(--muted); font-size: .72rem; }
+    .exit-legend { margin: 0; padding: 0; list-style: none; }
+    .exit-legend li { display: grid; grid-template-columns: .6rem minmax(0, 1fr) auto; gap: .45rem; align-items: baseline; font-size: .8rem; color: var(--muted); }
+    .exit-legend li + li { margin-top: .7rem; }
+    .exit-legend li:nth-child(-n+2) { color: var(--ink); font-weight: 750; }
+    .exit-key { width: .6rem; height: .6rem; background: var(--key); display: inline-block; }
+    .exit-legend .percent { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .context-bridge { margin-top: 1.25rem; padding: .9rem 1.1rem; background: var(--accent-soft); border-left: .2rem solid var(--accent); font-size: .94rem; }
+    .analysis-track { padding: clamp(1rem, 3vw, 1.55rem); border: 1px solid var(--line); border-radius: .65rem; background: var(--paper); }
+    .analysis-track h3 { font-size: 1.23rem; margin-bottom: .2rem; }
+    .track-origin { color: var(--accent); font-size: .89rem; font-weight: 750; }
+    .timeline { list-style: none; margin: 1.14rem 0 .1rem .35rem; padding: 0 0 0 1.02rem; border-left: 2px solid var(--line); }
+    .timeline li { position: relative; }
+    .timeline li + li { margin-top: .78rem; }
+    .timeline li::before { content: ""; position: absolute; top: .54rem; left: -1.37rem; width: .57rem; height: .57rem; border-radius: 50%; background: var(--accent); }
+    .timeline strong, .timeline span { display: block; }
+    .timeline span { font-size: .9rem; color: var(--muted); }
+    .cluster-features { margin-top: .65rem; }
+    .feature-label { margin: 0 0 .45rem; font-size: .8rem; font-weight: 750; color: var(--accent); }
+    .feature-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .timeline .feature-chips > span { display: inline-flex; padding: .25rem .6rem; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--accent); font-size: .78rem; line-height: 1.5; }
+    .feature-details { margin-top: .65rem; padding: 0; border: 0; }
+    .feature-details > summary { padding: .5rem .65rem; font-size: .8rem; }
+    .feature-definitions { margin: .75rem 0 0; }
+    .feature-definitions > div + div { margin-top: .7rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+    .feature-definitions dt { margin: 0; font-size: .83rem; font-weight: 750; color: var(--ink); }
+    .feature-definitions dd { margin: .2rem 0 0; font-size: .8rem; color: var(--muted); }
+    .steps { margin: 0; padding-left: 1.25rem; }
+    .steps li + li { margin-top: .6rem; }
+    .stack > * + * { margin-top: 1rem; }
+    .slot-space { min-height: 9rem; aspect-ratio: 16 / 8; border: 1px dashed #9fb1a5; background: var(--paper); border-radius: .6rem; }
+    .slot figcaption { padding-top: .6rem; color: var(--muted); font-size: .83rem; }
+    .callout { background: var(--accent-soft); border-left: .2rem solid var(--accent); padding: .72rem .9rem; font-size: .9rem; }
+    .callout strong { display: block; margin-bottom: .1rem; }
+    .evidence { border: 1px solid var(--line); border-radius: .55rem; padding: .75rem 1rem; }
+    .evidence dt { font-weight: 800; }
+    .evidence dd { font-size: .93rem; color: var(--muted); }
+    .evidence > div + div { margin-top: .65rem; padding-top: .65rem; border-top: 1px solid var(--line); }
+    .evidence strong { color: var(--accent); }
+    .metadata small { display: block; color: var(--muted); font-size: .78rem; font-weight: 400; }
+    .period-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; list-style: none; padding: 0; margin: 0 0 1.8rem; }
+    .period-flow li { padding: .8rem 0; border-top: 2px solid var(--accent); }
+    .period-flow span, .period-flow strong { display: block; }
+    .period-flow span { color: var(--muted); font-size: .8rem; }
+    .period-flow strong { font-size: 1rem; margin-top: .15rem; }
+    .subsection-head { margin: 1.75rem 0 .85rem; }
+    .subsection-head h3 { font-size: 1.2rem; }
+    .subsection-head p { color: var(--muted); font-size: .85rem; margin-top: .2rem; }
+    .cluster-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .85rem; }
+    .cluster-card { min-width: 0; border: 1px solid var(--line); border-top: .25rem solid var(--group-color); border-radius: .55rem; padding: 1rem; background: var(--paper); }
+    .cluster-card h4 { margin: 0; font-size: .98rem; line-height: 1.45; min-height: 2.9em; }
+    .cluster-size { color: var(--ink); font-size: 1.15rem; font-weight: 800; margin-top: .25rem; font-variant-numeric: tabular-nums; }
+    .cluster-size span { font-size: .8rem; font-weight: 400; color: var(--muted); }
+    .cluster-card dl { margin-top: .85rem; border-top: 1px solid var(--line); padding-top: .55rem; }
+    .cluster-card dl > div { display: flex; justify-content: space-between; gap: .5rem; margin-top: .3rem; font-size: .8rem; }
+    .cluster-card dt { color: var(--muted); }
+    .cluster-card dd { white-space: nowrap; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .followup-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .followup-chart { min-width: 0; padding: 1.1rem 1rem; border-radius: .55rem; background: var(--paper); }
+    .followup-chart h4 { margin: 0; font-size: 1rem; }
+    .group-bar-row { display: grid; grid-template-columns: 6rem minmax(0, 1fr) 2.4rem; align-items: center; gap: .5rem; margin-top: 1rem; font-size: .73rem; }
+    .group-bar-row > span { line-height: 1.3; }
+    .group-bar-row strong { text-align: right; font-size: .85rem; font-variant-numeric: tabular-nums; }
+    .group-bar-track { height: .7rem; background: #e2e7de; border-radius: .15rem; overflow: hidden; }
+    .group-bar-track div { height: 100%; border-radius: .15rem; }
+    .followup-chart figcaption { color: var(--muted); font-size: .72rem; margin-top: 1rem; text-align: right; }
+    .source-note { color: var(--muted); font-size: .8rem; margin-top: .85rem; }
+    .source-note a { text-underline-offset: .2em; }
+    .table-scroll { overflow-x: auto; margin-top: 1rem; }
+    .data-table { border-collapse: collapse; width: 100%; min-width: 42rem; font-size: .82rem; line-height: 1.6; }
+    .data-table caption { text-align: left; font-weight: 750; color: var(--ink); padding: .5rem 0; }
+    .data-table th, .data-table td { text-align: right; padding: .7rem .6rem; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    .data-table th:first-child { text-align: left; }
+    .data-table thead { background: var(--accent-soft); }
+    .data-table thead th { color: var(--ink); font-size: .77rem; }
+    .table-unit { font-weight: 400; color: var(--muted); }
+    .supplementary-finding { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.5rem; padding-top: 1.3rem; border-top: 1px solid var(--line); align-items: center; }
+    .supplementary-finding h3 { font-size: 1.1rem; margin-top: .25rem; }
+    .supplementary-finding p:not(.eyebrow):not(.callout) { font-size: .85rem; color: var(--muted); margin-top: .3rem; }
+    .category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .category-card { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-top: .25rem solid var(--accent); border-radius: .65rem; padding: clamp(1rem, 3vw, 1.5rem); }
+    .category-card:last-child { border-top-color: #759887; }
+    .category-card h3 { font-size: 1.3rem; }
+    .exposure-count { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem .6rem; margin-top: .6rem; font-size: .9rem; color: var(--muted); }
+    .exposure-count strong { color: var(--ink); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    .exposure-count > span { margin-left: auto; font-size: .8rem; }
+    .category-metrics { margin-top: 1.15rem; }
+    .category-metrics > div { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem 0; border-top: 1px solid var(--line); }
+    .category-metrics dt { font-size: .9rem; color: var(--muted); }
+    .category-metrics dd { text-align: right; }
+    .category-metrics strong { color: var(--accent); font-size: 1.55rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .category-metrics dd > span { display: block; font-size: .76rem; color: var(--muted); margin-top: .15rem; }
+    .category-table .focus-row { background: #edf1e9; }
+    .cell-count { display: block; color: var(--muted); font-size: .75rem; }
+    .category-chart-intro { margin-top: 1.25rem; }
+    .category-chart-intro > p { font-size: .88rem; }
+    .category-chart-legend { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; list-style: none; padding: 0; margin: .75rem 0 1rem; font-size: .8rem; color: var(--muted); }
+    .category-chart-legend li { display: flex; align-items: center; gap: .4rem; }
+    .category-chart-legend li > span { width: .65rem; height: .65rem; border-radius: .12rem; background: #b7c4bb; }
+    .category-chart-legend .romance > span { background: var(--accent); }
+    .category-chart-legend .personality > span { background: #57738a; }
+    .category-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .category-chart { --category-label-width: 7rem; --category-value-width: 4.6rem; --category-gap: .6rem; min-width: 0; padding: 1.1rem; background: var(--paper); border-radius: .6rem; }
+    .category-chart h4 { font-size: 1rem; margin: 0; color: var(--ink); }
+    .category-chart-unit { margin-top: .2rem; font-size: .75rem; color: var(--muted); }
+    .category-chart-axis { display: flex; justify-content: space-between; margin: 1rem calc(var(--category-value-width) + var(--category-gap)) .25rem calc(var(--category-label-width) + var(--category-gap)); font-size: .7rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .category-bar-row { display: grid; grid-template-columns: var(--category-label-width) minmax(0, 1fr) var(--category-value-width); gap: var(--category-gap); align-items: center; min-height: 2.2rem; font-size: .79rem; }
+    .category-bar-name { line-height: 1.4; color: var(--muted); }
+    .category-bar-row > strong { text-align: right; color: var(--muted); font-size: .81rem; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .category-bar-track { height: .75rem; background: #e3e8df; border-radius: .15rem; overflow: hidden; }
+    .category-bar-track > div { height: 100%; background: #b7c4bb; border-radius: .15rem; }
+    .category-bar-row.romance .category-bar-track > div { background: var(--accent); }
+    .category-bar-row.personality .category-bar-track > div { background: #57738a; }
+    .category-bar-row.romance .category-bar-name, .category-bar-row.personality .category-bar-name,
+    .category-bar-row.romance > strong, .category-bar-row.personality > strong { color: var(--ink); font-weight: 800; }
+    .raw-category-data { margin-top: 1.25rem; font-size: .88rem; }
+    #questions > .callout { margin-top: 1.3rem; }
+    @media (max-width: 62rem) {
+      .cluster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .followup-grid { grid-template-columns: 1fr; }
+      .group-bar-row { grid-template-columns: 8rem minmax(0, 1fr) 3rem; font-size: .83rem; }
+      .cluster-card h4 { min-height: 0; }
+    }
+    .proposal-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; list-style: none; margin: 0 0 1.35rem; padding: 0; }
+    .proposal-list li { padding: .95rem 1.05rem; background: var(--paper); border: 1px solid var(--line); border-radius: .6rem; }
+    .proposal-list p { color: var(--muted); font-size: .89rem; margin-top: .3rem; }
+    .proposal-list h3 { font-size: 1.03rem; line-height: 1.45; }
+    .proposal-list .proof { color: var(--accent); font-weight: 750; font-size: .81rem; margin: 0 0 .3rem; }
+    .proposal-focus { border: 1px solid var(--line); border-radius: .85rem; padding: clamp(1rem, 3.5vw, 2rem); background: var(--paper); }
+    .service-research { margin-bottom: 1.25rem; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-left: .25rem solid #758276; border-radius: .65rem; background: var(--white); }
+    .service-research-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-bottom: .65rem; }
+    .service-research h3 { font-size: 1.05rem; line-height: 1.5; }
+    .research-label { display: inline-block; padding: .15rem .65rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: .75rem; font-weight: 750; }
+    .service-research > p { font-size: .9rem; color: var(--muted); }
+    .service-research .research-boundary { margin-top: .7rem; padding-top: .65rem; border-top: 1px solid var(--line); font-size: .82rem; }
+    .proposal-focus-label { color: var(--accent); font-size: .82rem; font-weight: 800; letter-spacing: .03em; }
+    .proposal-focus > h3 { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.35; letter-spacing: -.04em; margin: .45rem 0 1.2rem; }
+    .proposal-reason > div + div { margin-top: 1rem; }
+    .proposal-reason dt { font-weight: 800; color: var(--accent); font-size: .83rem; margin-bottom: .25rem; }
+    .proposal-reason dd { color: var(--muted); font-size: .94rem; }
+    .proposal-flow-figure { margin-top: 1.75rem; }
+    .proposal-flow-figure figcaption { margin-top: .75rem; color: var(--muted); font-size: .78rem; }
+    .proposal-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; list-style: none; padding: 0; margin: 0; }
+    .proposal-flow > li { display: flex; flex-direction: column; min-width: 0; border-top: 2px solid var(--accent); padding-top: .7rem; }
+    .flow-actor { font-size: .75rem; color: var(--muted); }
+    .flow-heading { display: block; font-size: .98rem; margin: .12rem 0 .7rem; }
+    .mock-screen {
+      --app-bg: #f8faf8;
+      --app-panel: #fff;
+      display: flex; flex: 1; flex-direction: column; min-height: 28rem;
+      width: 100%; max-width: 21rem; margin-inline: auto;
+      overflow: hidden; border: .32rem solid #253732; border-radius: 1.6rem;
+      background: var(--app-bg); box-shadow: 0 .45rem 1rem #263b311a;
+      font-size: .83rem; line-height: 1.45;
+    }
+    .mock-statusbar {
+      position: relative; display: flex; align-items: center; justify-content: space-between;
+      padding: .55rem .9rem .28rem; background: var(--app-panel); font-size: .68rem; font-weight: 800;
+    }
+    .mock-statusbar::before { content: ""; position: absolute; left: 50%; translate: -50% 0; width: 2.55rem; height: .45rem; border-radius: 999px; background: #253732; }
+    .mock-battery { position: relative; width: .85rem; height: .44rem; border: 1px solid currentColor; border-radius: 2px; background: linear-gradient(to right, currentColor 70%, transparent 70%) content-box; padding: 1px; }
+    .mock-battery::after { content: ""; position: absolute; inset: .08rem -.16rem .08rem auto; width: .1rem; border-radius: 1px; background: currentColor; }
+    .mock-screen-title { display: grid; grid-template-columns: 1.1rem 1fr 1.1rem; align-items: center; gap: .4rem; padding: .55rem .75rem .7rem; border-bottom: 1px solid var(--line); background: var(--app-panel); text-align: center; font-size: .92rem; font-weight: 800; }
+    .mock-back { font-size: 1.15rem; line-height: 1; }
+    .mock-content { display: flex; flex: 1; flex-direction: column; gap: .65rem; padding: .75rem; }
+    .mock-intro { font-size: .78rem; color: var(--muted); }
+    .mock-status { align-self: flex-start; padding: .18rem .48rem; border-radius: 999px; background: #dceee4; color: var(--accent); font-size: .7rem; font-weight: 750; }
+    .mock-prompt { display: grid; gap: .35rem; padding: .8rem; border: 1px solid #d6e6dc; border-radius: .8rem; background: linear-gradient(145deg, #e6f3ea, #eff6f0); }
+    .mock-prompt small { color: var(--accent); font-size: .72rem; font-weight: 700; }
+    .mock-prompt strong { font-size: 1rem; line-height: 1.35; }
+    .mock-received { margin-block: auto; }
+    .mock-icon { display: grid; place-items: center; width: 2.05rem; aspect-ratio: 1; margin-bottom: .2rem; border-radius: .65rem; background: var(--app-panel); color: var(--accent); font-size: 1.05rem; font-weight: 800; }
+    .mock-detail { color: var(--muted); font-size: .75rem; }
+    .mock-options { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
+    .mock-options li { display: flex; align-items: center; gap: .45rem; min-height: 2.2rem; padding: .4rem .5rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--app-panel); }
+    .mock-radio { width: .85rem; aspect-ratio: 1; flex: none; border: 1px solid #788c82; border-radius: 50%; }
+    .picked .mock-radio { border: .25rem solid var(--accent); background: var(--app-panel); }
+    .mock-options .picked { border-color: var(--accent); background: #e6f3eb; color: var(--accent); font-weight: 750; }
+    .mock-options.people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mock-options.people li { position: relative; flex-direction: column; justify-content: center; gap: .15rem; min-height: 3.5rem; text-align: center; }
+    .mock-initial { display: grid; place-items: center; width: 1.55rem; aspect-ratio: 1; border-radius: 50%; background: #e0ece5; color: #284c3f; font-size: .75rem; font-weight: 800; }
+    .mock-options.people li:nth-child(2n) .mock-initial { background: #ebe6f3; color: #514460; }
+    .mock-check { position: absolute; top: .25rem; right: .4rem; font-size: .75rem; }
+    .mock-footer { padding: .6rem .75rem .45rem; border-top: 1px solid var(--line); background: var(--app-panel); }
+    .mock-footer::after { content: ""; display: block; width: 2.7rem; height: .21rem; margin: .55rem auto 0; border-radius: 999px; background: #253732; }
+    .mock-action { padding: .63rem .5rem; border-radius: .65rem; background: var(--accent); color: var(--white); text-align: center; font-weight: 750; }
+    .proposal-outcome { margin-top: 1.25rem; padding: .9rem 1rem; border-left: .2rem solid var(--accent); background: var(--accent-soft); font-size: .92rem; }
+    .article .proposal-validation { margin-top: 1.4rem; padding-block: 0; border-bottom: 0; }
+    .ab-plan-heading { display: inline-block; margin: 0; padding: .5rem .85rem; border-left: 3px solid var(--accent); border-radius: .2rem .45rem .45rem .2rem; background: var(--accent-soft); color: var(--accent); font-size: 1.12rem; }
+    .ab-overview .ab-plan-card { border: 1px solid var(--line); background: var(--white); }
+    .ab-overview .ab-plan-card p + p { margin-top: .3rem; }
+    .ab-overview .ab-main-metric { margin-bottom: 1rem; }
+    .ab-overview .ab-main-metric p { margin-bottom: 0; }
+    .ab-details > .ab-plan-grid { margin-top: 1rem; }
+    .ab-details .ab-decision h4 { color: var(--accent); font-size: .95rem; }
+    .proposal-validation dl > div + div { margin-top: .9rem; }
+    .proposal-validation dt { font-size: .88rem; }
+    .proposal-validation dd { font-size: .88rem; }
+    .ab-plan-status { display: inline-block; padding: .2rem .7rem; margin: 1rem 0 .85rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: .78rem; font-weight: 750; }
+    .ab-plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+    .ab-plan-card { min-width: 0; padding: 1rem; background: var(--paper); border-radius: .55rem; }
+    .ab-plan-card h4 { margin: 0 0 .4rem; font-size: .95rem; color: var(--accent); }
+    .ab-plan-card p { margin: 0; font-size: .86rem; color: var(--muted); }
+    .ab-main-metric { margin-top: 1rem; padding: 1.1rem 1.2rem; background: var(--accent-soft); border-left: .2rem solid var(--accent); border-radius: 0 .55rem .55rem 0; }
+    .ab-main-metric h4 { margin: 0; font-size: .8rem; color: var(--accent); }
+    .ab-main-metric .ab-metric-name { margin-top: .3rem; color: var(--ink); font-size: 1.15rem; font-weight: 800; }
+    .ab-main-metric .ab-formula { margin-top: .6rem; color: var(--ink); font-size: .9rem; }
+    .ab-main-metric p { font-size: .86rem; }
+    .ab-aux-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-top: 1rem; }
+    .ab-plan-card ul { margin: .5rem 0 0; padding-left: 1.2rem; color: var(--muted); font-size: .84rem; }
+    .ab-plan-card li + li { margin-top: .5rem; }
+    .ab-decision { margin-top: 1rem; }
+    .ab-decision ol { padding-left: 1.3rem; color: var(--muted); font-size: .87rem; }
+    .ab-decision li + li { margin-top: .65rem; }
+    @media (max-width: 47rem) { .ab-plan-grid, .ab-aux-grid { grid-template-columns: 1fr; } }
+    .secondary-proposal-head { margin-top: 1.8rem; margin-bottom: .8rem; }
+    .secondary-proposal-head h3 { font-size: 1.12rem; }
+    .secondary-proposal-head p { color: var(--muted); font-size: .85rem; margin-top: .25rem; }
+    .proposal-list.secondary-proposals { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 0; }
+    details { border-bottom: 1px solid var(--line); padding: 1rem 0; }
+    details .slot { max-width: 48rem; margin-top: 1rem; }
+    details:first-of-type { border-top: 1px solid var(--line); }
+    summary { cursor: pointer; font-weight: 780; color: var(--accent); }
+    details p, details dl { color: var(--muted); margin-top: .7rem; }
+    details dt { font-weight: 750; color: var(--ink); margin-top: .55rem; }
+    .footer { padding-block: 1.5rem; }
+    .footer .container { display: flex; justify-content: space-between; gap: 1rem; color: var(--muted); font-size: .88rem; }
+
+    /* Shape-backed labels distinguish sections, chart titles and disclosures. */
+    .section-head .eyebrow, .supplementary-finding .eyebrow {
+      display: inline-block;
+      max-width: 100%;
+      padding: .3rem .85rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      line-height: 1.55;
+      letter-spacing: .035em;
+    }
+    .section-head h2 { margin-top: .75rem; }
+    .context-chart h3 {
+      display: inline-block;
+      max-width: 100%;
+      padding: .6rem .9rem;
+      margin-bottom: .5rem;
+      border-radius: .45rem;
+      background: var(--accent);
+      color: var(--white);
+      font-size: 1.05rem;
+      line-height: 1.55;
+    }
+    .subsection-head h3, .secondary-proposal-head h3, .analysis-track h3 {
+      display: inline-block;
+      max-width: 100%;
+      padding: .45rem .8rem;
+      margin-bottom: .5rem;
+      border-left: 3px solid var(--accent);
+      border-radius: .2rem .45rem .45rem .2rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      line-height: 1.55;
+    }
+    .followup-chart h4, .category-chart h4, .category-card h3 {
+      display: inline-block;
+      max-width: 100%;
+      padding: .35rem .7rem;
+      margin-bottom: .5rem;
+      border: 1px solid var(--line);
+      border-radius: .4rem;
+      background: var(--white);
+      color: var(--accent);
+      line-height: 1.5;
+    }
+    .proposal-focus-label {
+      display: inline-block;
+      max-width: 100%;
+      padding: .35rem .85rem;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--white);
+      line-height: 1.55;
+    }
+    details > summary {
+      padding: .75rem .9rem;
+      border: 1px solid var(--line);
+      border-radius: .45rem;
+      background: var(--accent-soft);
+      line-height: 1.6;
+    }
+    details > summary::marker { color: var(--accent); }
+
+    @media (max-width: 47rem) {
+      .container { width: calc(100% - 2rem); }
+      .topbar-inner { align-items: start; flex-direction: column; padding-block: .7rem; gap: .2rem; }
+      .navigation { gap: .15rem .9rem; }
+      .hero-grid, .split, .track-grid, .proposal-list, .context-charts, .category-grid, .supplementary-finding { grid-template-columns: 1fr; }
+      .category-chart-grid { grid-template-columns: 1fr; }
+      .period-flow { grid-template-columns: 1fr; gap: .4rem; }
+      .proposal-flow, .proposal-list.secondary-proposals { grid-template-columns: 1fr; }
+      .proposal-flow > li { width: 100%; max-width: 21rem; margin-inline: auto; }
+      .metadata { grid-template-columns: 1fr 1fr; }
+      .metadata > div:last-child { grid-column: 1 / -1; border-top: 1px solid var(--line); }
+    }
+
+    @media (max-width: 26rem) {
+      .category-chart { --category-label-width: 5.5rem; --category-value-width: 4rem; --category-gap: .4rem; padding: .9rem; }
+      .category-bar-row { font-size: .74rem; min-height: 2.3rem; }
+      .category-bar-row > strong { font-size: .75rem; }
+      .cluster-grid { grid-template-columns: 1fr; }
+      .group-bar-row { grid-template-columns: 6rem minmax(0, 1fr) 2.5rem; font-size: .75rem; }
+      .exit-chart { grid-template-columns: 1fr; gap: 1.2rem; }
+      .exit-donut { width: 10.5rem; }
+      .exit-legend { width: 100%; }
+      .retention-plot { grid-template-columns: 2.1rem minmax(0, 1fr); }
+      .retention-columns { gap: .4rem; padding-inline: .15rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  
+    .research-source-list { display:grid; gap:.7rem; margin:1rem 0 0; padding-left:1.2rem; }
+    .research-source-list li { padding-left:.15rem; }
+    .research-source-list a { font-size:.85rem; }
+    .research-source-list span { display:block; margin-top:.15rem; color:var(--muted); font-size:.74rem; }
+
+    /* Python / SQL analysis browser */
+    .code-controls { display:flex; align-items:end; flex-wrap:wrap; gap:1rem 1.5rem; margin-top:1.4rem; }
+    .code-language-filter { display:flex; gap:.4rem; }
+    .code-language-filter button { padding:.65rem 1rem; border:1px solid var(--line); border-radius:.4rem; background:var(--paper); color:var(--muted); font:inherit; font-size:.86rem; font-weight:750; cursor:pointer; }
+    .code-language-filter button[aria-pressed="true"] { border-color:var(--accent); background:var(--accent); color:var(--white); }
+    .code-language-filter span { margin-left:.35rem; font-size:.75rem; opacity:.85; }
+    .code-select-field { flex:1; min-width:15rem; }
+    .code-select-field label { display:block; margin-bottom:.3rem; font-size:.8rem; font-weight:750; color:var(--muted); }
+    #analysis-code-select { width:100%; padding:.7rem .85rem; border:1px solid var(--line); border-radius:.4rem; background:var(--white); color:var(--ink); font:inherit; font-size:.86rem; cursor:pointer; }
+    .code-content-panel { margin-top:1rem; }
+    .code-description { padding:.8rem 1rem; border:1px solid var(--line); border-radius:.6rem .6rem 0 0; background:var(--paper); }
+    .code-origin { font-size:.75rem; color:var(--accent); font-weight:800; }
+    .code-description h3 { margin-top:.35rem; font-size:1.1rem; line-height:1.5; }
+    .code-input { margin-top:.7rem; font-size:.8rem; color:var(--muted); }
+    .code-scope { margin-top:.45rem; padding-top:.6rem; border-top:1px solid var(--line); font-size:.78rem; color:var(--muted); }
+    .code-surface { overflow:hidden; border-radius:0 0 .6rem .6rem; background:#222c2a; color:#f1f5ee; }
+    .code-toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem 1rem; padding:.7rem 1rem; border-bottom:1px solid #44534d; background:#2d3b36; }
+    .code-language-label { font-size:.8rem; font-weight:800; letter-spacing:.04em; }
+    .code-actions { display:flex; flex-wrap:wrap; gap:.4rem .85rem; }
+    .code-actions button,.code-actions a { padding:.2rem 0; border:0; background:transparent; color:#e4ecdf; font:inherit; font-size:.75rem; text-decoration:none; cursor:pointer; }
+    .code-actions button:hover,.code-actions a:hover { color:#fff; text-decoration:underline; }
+    .analysis-code-pre { min-height:24rem; max-height:34rem; margin:0; padding:.85rem 1rem; overflow:auto; border-radius:0; background:transparent; color:inherit; font-family:Consolas,"Cascadia Code",monospace; font-size:.8rem; line-height:1.6; tab-size:4; white-space:pre; }
+    .analysis-code-pre.is-expanded { max-height:none; }
+    .analysis-code-pre code { font:inherit; }
+    .code-bottom { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.5rem 1rem; margin-top:.65rem; font-size:.78rem; color:var(--muted); }
+    .code-file-list { padding-left:1.2rem; font-size:.85rem; }
+    @media(max-width:47rem) { .code-controls { gap:.75rem; } .code-select-field { flex-basis:100%; min-width:0; } .code-description { padding:1rem; } .analysis-code-pre { padding:1rem; font-size:.75rem; } }
+
+    #analysis-code .code-description h3 { margin-top:.2rem; font-size:1rem; }
+    #analysis-code #code-purpose { margin-top:.3rem; font-size:.83rem; }
+    .code-extra { margin-top:.45rem; border:0; padding:0; background:transparent; }
+    .code-extra summary { color:var(--muted); font-size:.75rem; font-weight:650; cursor:pointer; }
+    .code-extra .code-input { margin-top:.4rem; }
+    #analysis-code .code-bottom { margin-top:0; }
+    #code-copy-status:not(:empty) { margin-top:.55rem; }
+    @media(max-width:47rem) { .analysis-code-pre { min-height:20rem; max-height:28rem; } }
+</style>
+</head>
+<body id="top">
+  <a href="#main" class="skip-link">본문으로 건너뛰기</a>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="포트폴리오 메인으로">데이터 분석 포트폴리오</a>
+      <nav class="navigation" aria-label="프로젝트 목차">
+        <a href="#context">문제 배경</a>
+        <a href="#process">분석 과정</a>
+        <a href="#analysis">분석 결과</a>
+        <a href="#proposal">기능 제안</a>
+        <a href="#analysis-code">분석 코드</a>
+<a href="#methods">분석 기준</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">익명 SNS</p>
+            <h1>리텐션 개선을 위한<br>사용자 행동·질문 반응 분석</h1>
+            <p class="hero-intro">탈퇴 응답을 단서로 이용자 행동과 질문 반응을 분석해 재참여 방안을 제안했습니다.</p>
+            <a class="hero-link" href="#process">분석 과정 보기</a>
+          </div>
+          <aside class="finding" aria-labelledby="finding-title">
+            <p class="finding-label">가입 14일 이후~30일 이내 투표 참여율</p>
+            <h2 id="finding-title">5.41%</h2>
+            <p class="finding-note">해당 구간에 한 번 이상 투표한 유저 비율</p>
+          </aside>
+        </div>
+        <dl class="metadata">
+          <div><dt>기본 분석 대상</dt><dd>10개 학교, 5,090명<small>군집화 대상: 초기 7일 기준 충족 5,068명</small></dd></div>
+          <div><dt>분석 도구</dt><dd>BigQuery, SQL, Python</dd></div>
+          <div><dt>개인 기여 및 팀 프로젝트 기간</dt><dd><strong class="project-contribution">행동 기반 군집화·프로파일링<br>질문 카테고리별 후속 반응 및 시간대·휴일 패턴 분석</strong><span class="project-period"><time datetime="2026-08-31">2026.08.31</time>–<time datetime="2026-10-01">2026.10.01</time></span></dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="article">
+      <div class="container">
+        <section id="context" aria-labelledby="context-title">
+          <header class="section-head">
+            <p class="eyebrow">문제 배경</p>
+            <h2 id="context-title">가입 초기 이후 투표 참여가 급감했습니다</h2>
+          </header>
+          <p class="context-intro">친구에게 익명으로 투표하고, 받은 투표에서 초성을 확인하거나 답장할 수 있는 청소년 SNS입니다. 빠른 유입 증가 이후에도 참여가 이어지는지 살펴본 결과, 가입 초기 이후 투표 참여율이 크게 낮아졌습니다.</p>
+          <div class="context-charts">
+            <figure class="context-chart" aria-labelledby="retention-chart-title">
+              <h3 id="retention-chart-title">가입 후 구간별 투표 참여율</h3>
+              <p class="chart-subtitle">각 관찰 구간에 한 번 이상 투표한 유저 비율</p>
+              <div class="retention-plot">
+                <div class="retention-axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+                <div class="retention-columns">
+                  <div class="retention-column" style="--rate:75.1%"><div class="retention-track"><div class="retention-bar" aria-hidden="true"></div><span class="retention-value">75.1%</span></div><span class="retention-period">D0</span><span class="retention-window">가입 당일</span></div>
+                  <div class="retention-column" style="--rate:74.81%"><div class="retention-track"><div class="retention-bar" aria-hidden="true"></div><span class="retention-value">74.81%</span></div><span class="retention-period">D3</span><span class="retention-window">당일 이후<br>~3일</span></div>
+                  <div class="retention-column" style="--rate:50.79%"><div class="retention-track"><div class="retention-bar" aria-hidden="true"></div><span class="retention-value">50.79%</span></div><span class="retention-period">D7</span><span class="retention-window">3일 이후<br>~7일</span></div>
+                  <div class="retention-column" style="--rate:21.35%"><div class="retention-track"><div class="retention-bar" aria-hidden="true"></div><span class="retention-value">21.35%</span></div><span class="retention-period">D14</span><span class="retention-window">7일 이후<br>~14일</span></div>
+                  <div class="retention-column" style="--rate:5.41%"><div class="retention-track"><div class="retention-bar" aria-hidden="true"></div><span class="retention-value">5.41%</span></div><span class="retention-period">D30</span><span class="retention-window">14일 이후<br>~30일</span></div>
+                </div>
+              </div>
+              <p class="retention-note">특정 날짜 하루의 참여율이 아닌 구간별 리텐션입니다. 관찰 구간의 길이는 서로 다릅니다.</p>
+              <figcaption>구간 정의는 프로젝트 집계 기준에 따릅니다.</figcaption>
+            </figure>
+            <figure class="context-chart" aria-labelledby="exit-chart-title">
+              <h3 id="exit-chart-title">탈퇴 사유 중 친구·질문 부족 39%</h3>
+              <p class="chart-subtitle">‘기타’를 제외하고 비중이 높았던 두 응답</p>
+              <div class="exit-chart">
+                <div class="exit-donut" aria-hidden="true"><div class="exit-donut-center"><strong>39%</strong><span>친구 + 질문</span></div></div>
+                <ul class="exit-legend" aria-label="탈퇴 사유별 응답 비중">
+                  <li><span class="exit-key" style="--key:var(--accent)" aria-hidden="true"></span><span>함께할 친구가 없어서</span><span class="percent">20.4%</span></li>
+                  <li><span class="exit-key" style="--key:#759887" aria-hidden="true"></span><span>재밌는 질문이 없어서</span><span class="percent">18.6%</span></li>
+                  <li><span class="exit-key" style="--key:#a6b3a8" aria-hidden="true"></span><span>버그가 너무 많아서</span><span class="percent">2.9%</span></li>
+                  <li><span class="exit-key" style="--key:#c3cdc2" aria-hidden="true"></span><span>구독료가 비싸서</span><span class="percent">1.1%</span></li>
+                  <li><span class="exit-key" style="--key:#e1e6dd" aria-hidden="true"></span><span>기타</span><span class="percent">57.0%</span></li>
+                </ul>
+              </div>
+              <figcaption>39%는 ‘기타’를 포함한 전체 응답 중 ‘친구가 없어서’와 ‘재미있는 질문이 없어서’의 비중을 합한 값입니다.</figcaption>
+            </figure>
+          </div>
+          <p class="context-bridge">참여 감소의 단서를 찾기 위해 주요 탈퇴 응답인 <strong>‘친구 부족’과 ‘질문 부족’</strong>에 주목하고, 이용자 행동과 질문 반응을 두 축으로 분석했습니다.</p>
+        </section>
+
+        <section id="process" aria-labelledby="process-title">
+          <header class="section-head">
+            <p class="eyebrow">분석 과정</p>
+            <h2 id="process-title">탈퇴 사유에서 출발한 두 갈래 분석</h2>
+          </header>
+          <div class="track-grid">
+            <article class="analysis-track" aria-labelledby="behavior-track-title">
+              <h3 id="behavior-track-title">이용자 특성 및 행동 분석</h3>
+              <p class="track-origin">탈퇴 응답 ‘친구가 없어서’</p>
+              <ol class="timeline" role="list">
+                <li><strong>가입 후 첫 7일 행동 정리</strong><span>활동량·활동일수·투표 관계 지표 정리</span></li>
+                <li>
+                  <strong>K-means 4개 군집 프로파일링</strong>
+                  <span>초기 7일 관측·지표 조건을 충족한 5,068명의 유형별 특징 비교</span>
+                  <div class="cluster-features" aria-labelledby="cluster-feature-label">
+                    <p class="feature-label" id="cluster-feature-label">군집화에 사용한 5개 피처</p>
+                    <div class="feature-chips" role="list" aria-label="군집화 입력 피처">
+                      <span role="listitem">투표 발신 횟수</span>
+                      <span role="listitem">활동일수</span>
+                      <span role="listitem">관계 상대 수</span>
+                      <span role="listitem">상호 투표 비율</span>
+                      <span role="listitem">관계 방향</span>
+                    </div>
+                    <details class="feature-details" id="cluster-feature-detail">
+                      <summary>피처별 상세 설명 보기</summary>
+                      <dl class="feature-definitions">
+                        <div><dt>활동 강도 · 투표 발신 횟수</dt><dd>첫 7일 동안 투표를 발신한 횟수를 로그 변환한 값입니다.</dd></div>
+                        <div><dt>활동 지속성 · 활동일수</dt><dd>첫 7일 중 활동한 날짜 수입니다.</dd></div>
+                        <div><dt>전체 관계 폭 · 관계 상대 수</dt><dd>첫 7일 동안 투표한 상대와 투표해 준 사람을 합쳐 중복을 제거한 고유 상대 수를 로그 변환한 값입니다.</dd></div>
+                        <div><dt>관계 상호성 · 상호 투표 비율</dt><dd>첫 7일의 전체 관계 상대 중 서로 투표한 상대가 차지하는 비율입니다.</dd></div>
+                        <div><dt>관계 방향</dt><dd>첫 7일 동안 투표한 상대 수와 투표해 준 사람 수의 상대적 비중을 나타내는 지표입니다.</dd></div>
+                      </dl>
+                    </details>
+                  </div>
+                </li>
+                <li><strong>이후 23일 후속 행동 비교</strong><span>군집별 활동·관계 지표와 쌍별 t-test</span></li>
+                <li><strong>수신 직후 재투표 추가 집계</strong><span>수신이 많았던 군집에서 출발해 전체 분석 데이터로 재투표 확인</span></li>
+              </ol>
+            </article>
+            <article class="analysis-track" aria-labelledby="question-track-title">
+              <h3 id="question-track-title">질문 반응 분석</h3>
+              <p class="track-origin">탈퇴 응답 ‘재미있는 질문이 없어서’</p>
+              <ol class="timeline" role="list">
+                <li><strong>질문 유형 8개 정의</strong><span>LLM 초안을 팀에서 통합해 분류 정의서 작성</span></li>
+                <li><strong>10% 직접 라벨링 후 LLM 분류</strong><span>라벨 예시와 정의서로 나머지를 분류하고 결과를 검수</span></li>
+                <li><strong>노출량과 후속 반응 비교</strong><span>카테고리별 노출 수, 답장 비율, 초성 오픈율, 투표 확인율</span></li>
+              </ol>
+            </article>
+          </div>
+        </section>
+
+        <section id="analysis" aria-labelledby="analysis-title">
+          <header class="section-head"><p class="eyebrow">이용자 행동 분석 결과</p><h2 id="analysis-title">초기 유형별로 후속 활동 패턴이 달랐습니다</h2><p>가입 초기 행동으로 구분한 네 군집을 프로파일링하고, 이후 별도 기간의 투표·수신·활동일수를 비교했습니다.</p></header>
+          <ol class="period-flow" aria-label="군집 분석의 관찰 구간"><li><span>초기 행동 · 가입 후 첫 7일</span><strong>투표·수신·관계 경험</strong></li><li><span>군집화 대상</span><strong>5,068명 · 4개 군집</strong></li><li><span>후속 행동 · 이후 23일</span><strong>활동·관계 패턴 비교</strong></li></ol>
+          <div class="subsection-head"><h3>가입 후 첫 7일 군집별 프로파일</h3><p>10개 학교 가입자 5,090명 중 초기 7일의 관측 기준과 지표 유효성 조건을 충족한 5,068명.</p></div>
+          <div class="cluster-grid"><article class="cluster-card" style="--group-color:#557b70"><h4>투표 수신 중심 관계형</h4><p class="cluster-size">1,040명 <span>· 20.5%</span></p><dl><div><dt>투표 발신</dt><dd>58.4회</dd></div><div><dt>투표 수신</dt><dd>121.7회</dd></div><div><dt>활동일수</dt><dd>4.0일</dd></div></dl></article><article class="cluster-card" style="--group-color:#8b8356"><h4>저활동형</h4><p class="cluster-size">461명 <span>· 9.1%</span></p><dl><div><dt>투표 발신</dt><dd>1.2회</dd></div><div><dt>투표 수신</dt><dd>34.7회</dd></div><div><dt>활동일수</dt><dd>1.0일</dd></div></dl></article><article class="cluster-card" style="--group-color:#57738a"><h4>투표 발신 중심형</h4><p class="cluster-size">741명 <span>· 14.6%</span></p><dl><div><dt>투표 발신</dt><dd>126.8회</dd></div><div><dt>투표 수신</dt><dd>38.6회</dd></div><div><dt>활동일수</dt><dd>5.4일</dd></div></dl></article><article class="cluster-card" style="--group-color:#285e51"><h4>고활동·투표 상대 다양형</h4><p class="cluster-size">2,826명 <span>· 55.8%</span></p><dl><div><dt>투표 발신</dt><dd>240.2회</dd></div><div><dt>투표 수신</dt><dd>188.6회</dd></div><div><dt>활동일수</dt><dd>6.6일</dd></div></dl></article></div>
+          <div class="subsection-head"><h3>이후 23일 후속 행동 비교</h3><p>후속 관찰 조건을 충족한 5,067명 기준이며, 모든 막대는 같은 후속 기간의 유저당 평균입니다.</p></div>
+          <div class="followup-grid"><figure class="followup-chart"><h4>투표 발신</h4><p class="chart-subtitle">유저당 평균 · 회</p><div class="group-bar-row"><span>수신 중심 관계형</span><div class="group-bar-track" aria-hidden="true"><div style="width:31.60%;background:#557b70"></div></div><strong>31.6</strong></div><div class="group-bar-row"><span>저활동형</span><div class="group-bar-track" aria-hidden="true"><div style="width:37.30%;background:#8b8356"></div></div><strong>37.3</strong></div><div class="group-bar-row"><span>투표 발신 중심형</span><div class="group-bar-track" aria-hidden="true"><div style="width:59.30%;background:#57738a"></div></div><strong>59.3</strong></div><div class="group-bar-row"><span>고활동·투표 상대 다양형</span><div class="group-bar-track" aria-hidden="true"><div style="width:84.80%;background:#285e51"></div></div><strong>84.8</strong></div><figcaption>표시 범위 0–100회</figcaption></figure><figure class="followup-chart"><h4>투표 수신</h4><p class="chart-subtitle">유저당 평균 · 회</p><div class="group-bar-row"><span>수신 중심 관계형</span><div class="group-bar-track" aria-hidden="true"><div style="width:55.10%;background:#557b70"></div></div><strong>55.1</strong></div><div class="group-bar-row"><span>저활동형</span><div class="group-bar-track" aria-hidden="true"><div style="width:37.40%;background:#8b8356"></div></div><strong>37.4</strong></div><div class="group-bar-row"><span>투표 발신 중심형</span><div class="group-bar-track" aria-hidden="true"><div style="width:23.40%;background:#57738a"></div></div><strong>23.4</strong></div><div class="group-bar-row"><span>고활동·투표 상대 다양형</span><div class="group-bar-track" aria-hidden="true"><div style="width:75.60%;background:#285e51"></div></div><strong>75.6</strong></div><figcaption>표시 범위 0–100회</figcaption></figure><figure class="followup-chart"><h4>활동일수</h4><p class="chart-subtitle">유저당 평균 · 일</p><div class="group-bar-row"><span>수신 중심 관계형</span><div class="group-bar-track" aria-hidden="true"><div style="width:62.50%;background:#557b70"></div></div><strong>12.5</strong></div><div class="group-bar-row"><span>저활동형</span><div class="group-bar-track" aria-hidden="true"><div style="width:38.00%;background:#8b8356"></div></div><strong>7.6</strong></div><div class="group-bar-row"><span>투표 발신 중심형</span><div class="group-bar-track" aria-hidden="true"><div style="width:47.50%;background:#57738a"></div></div><strong>9.5</strong></div><div class="group-bar-row"><span>고활동·투표 상대 다양형</span><div class="group-bar-track" aria-hidden="true"><div style="width:75.00%;background:#285e51"></div></div><strong>15.0</strong></div><figcaption>표시 범위 0–20일 · 투표 발·수신 발생일 기준</figcaption></figure></div>
+          <p class="context-bridge"><strong>투표량과 다른 양상을 보인 후속 활동</strong><br>초기 투표 발신 수가 더 적었던 투표 수신 중심 관계형(58.4회)은 투표 발신 중심형(126.8회)보다 후속 활동일수가 많았습니다(12.5일 vs 9.5일). 수신과 관계 경험을 함께 살펴볼 근거로 삼았습니다.</p>
+          <p class="source-note">초기와 후속 기간의 길이가 달라, 두 기간의 누적 횟수를 직접 증감 비교하지 않았습니다.</p>
+          <details id="cluster-profile-detail"><summary>네 군집의 전체 프로파일과 후속 지표 보기</summary><div class="table-scroll" role="region" aria-label="가입 후 첫 7일 초기 프로파일" tabindex="0"><table class="data-table"><caption>가입 후 첫 7일 초기 프로파일 · 유저당 평균</caption><thead><tr><th scope="col">지표</th><th scope="col">투표 수신 중심 관계형</th><th scope="col">저활동형</th><th scope="col">투표 발신 중심형</th><th scope="col">고활동·투표 상대 다양형</th></tr></thead><tbody><tr><th scope="row">투표 발신 <span class="table-unit">(회)</span></th><td>58.4</td><td>1.2</td><td>126.8</td><td>240.2</td></tr><tr><th scope="row">투표 수신 <span class="table-unit">(회)</span></th><td>121.7</td><td>34.7</td><td>38.6</td><td>188.6</td></tr><tr><th scope="row">활동일수 <span class="table-unit">(일)</span></th><td>4.0</td><td>1.0</td><td>5.4</td><td>6.6</td></tr><tr><th scope="row">투표한 상대 수 <span class="table-unit">(명)</span></th><td>19.8</td><td>0.8</td><td>24.8</td><td>40.4</td></tr><tr><th scope="row">투표해 준 사람 수 <span class="table-unit">(명)</span></th><td>24.7</td><td>7.7</td><td>9.2</td><td>33.4</td></tr><tr><th scope="row">서로 투표한 상대 수 <span class="table-unit">(명)</span></th><td>12.7</td><td>0.4</td><td>6.9</td><td>25.7</td></tr><tr><th scope="row">전체 관계 상대 수 <span class="table-unit">(명)</span></th><td>31.9</td><td>8.1</td><td>27.1</td><td>48.1</td></tr><tr><th scope="row">서로 투표한 상대 비율 <span class="table-unit">(%)</span></th><td>42.0</td><td>3.0</td><td>24.0</td><td>55.0</td></tr><tr><th scope="row">관계 방향 <span class="table-unit">(지표)</span></th><td>+0.08</td><td>+0.61</td><td>-0.49</td><td>-0.10</td></tr></tbody></table></div><div class="table-scroll" role="region" aria-label="이후 23일 후속 행동" tabindex="0"><table class="data-table"><caption>이후 23일 후속 행동 · 유저당 평균</caption><thead><tr><th scope="col">지표</th><th scope="col">투표 수신 중심 관계형</th><th scope="col">저활동형</th><th scope="col">투표 발신 중심형</th><th scope="col">고활동·투표 상대 다양형</th></tr></thead><tbody><tr><th scope="row">투표 발신 <span class="table-unit">(회)</span></th><td>31.6</td><td>37.3</td><td>59.3</td><td>84.8</td></tr><tr><th scope="row">투표 수신 <span class="table-unit">(회)</span></th><td>55.1</td><td>37.4</td><td>23.4</td><td>75.6</td></tr><tr><th scope="row">활동일수 <span class="table-unit">(일)</span></th><td>12.5</td><td>7.6</td><td>9.5</td><td>15.0</td></tr><tr><th scope="row">투표한 상대 수 <span class="table-unit">(명)</span></th><td>9.9</td><td>6.3</td><td>16.3</td><td>24.3</td></tr><tr><th scope="row">투표해 준 사람 수 <span class="table-unit">(명)</span></th><td>15.2</td><td>7.8</td><td>6.3</td><td>19.8</td></tr><tr><th scope="row">서로 투표한 상대 수 <span class="table-unit">(명)</span></th><td>4.2</td><td>2.9</td><td>3.2</td><td>9.6</td></tr><tr><th scope="row">서로 투표한 상대 비율 <span class="table-unit">(%)</span></th><td>14.0</td><td>8.0</td><td>13.0</td><td>25.0</td></tr><tr><th scope="row">관계 방향 <span class="table-unit">(지표)</span></th><td>+0.42</td><td>+0.51</td><td>-0.20</td><td>+0.01</td></tr></tbody></table></div><p class="source-note">서로 투표한 상대 비율은 원자료의 소수 비율을 %로 변환했습니다. 관계 방향은 원자료 지표값입니다.</p></details>
+          <details id="cluster-test-detail"><summary>군집 간 쌍별 t-test · 유의수준 5%</summary><p>군집을 두 개씩 묶어 후속 행동의 평균 차이를 t-test로 비교했습니다. 수행한 쌍별 검정에서 유의수준 5% 기준의 차이를 확인했습니다.</p><p class="source-note">수행한 비교 범위에서 해석하며, 표시된 모든 지표·모든 군집 쌍이 유의하다는 의미는 아닙니다. 관찰된 평균 차이가 인과 효과를 뜻하지는 않습니다.</p></details>
+          <aside class="supplementary-finding"><div><p class="eyebrow">수신 직후 추가 탐색</p><h3>수신 후 1시간 이내 재투표율 약 13%</h3><p>전체 분석 데이터에서 별도로 확인한 탐색 결과입니다.</p></div><p class="callout"><strong>검증할 가설</strong>투표를 받는 경험이 다음 투표와 이후 활동을 유도할 수 있습니다.</p></aside>
+        </section>
+
+        <section id="questions" aria-labelledby="questions-title">
+          <header class="section-head"><p class="eyebrow">질문 반응 분석 결과</p><h2 id="questions-title">노출량과 후속 반응률의 순위는 달랐습니다</h2><p>전체 8개 카테고리 중, 노출이 많은 성격·기질과 반응률이 높은 연애·이성호감을 비교했습니다.</p></header>
+          <div class="category-grid"><article class="category-card"><h3>연애·이성호감</h3><p class="exposure-count">노출 <strong>106,213건</strong><span>8개 중 7위</span></p><dl class="category-metrics"><div><dt>초성 오픈율</dt><dd><strong>7.97%</strong><span>8,466 / 106,213건</span></dd></div><div><dt>답장 비율</dt><dd><strong>11.67%</strong><span>12,397 / 106,213건</span></dd></div><div><dt>투표 확인율</dt><dd><strong>58.14%</strong><span>61,757 / 106,213건</span></dd></div></dl></article><article class="category-card"><h3>성격·기질</h3><p class="exposure-count">노출 <strong>241,108건</strong><span>8개 중 1위</span></p><dl class="category-metrics"><div><dt>초성 오픈율</dt><dd><strong>3.60%</strong><span>8,690 / 241,108건</span></dd></div><div><dt>답장 비율</dt><dd><strong>9.15%</strong><span>22,063 / 241,108건</span></dd></div><div><dt>투표 확인율</dt><dd><strong>54.49%</strong><span>131,385 / 241,108건</span></dd></div></dl></article></div>
+          <p class="context-bridge"><strong>많이 노출된 유형과 반응률이 높은 유형의 차이</strong><br>연애·이성호감은 노출 7위였지만 초성 오픈율과 답장 비율은 가장 높았습니다. 성격·기질은 노출 1위로 반응 건수가 많았지만, 노출 대비 반응률은 더 낮았습니다.</p>
+          <p class="source-note">노출은 질문·투표 레코드 수이며 고유 질문 수와 다릅니다. 비율은 각 지표의 분모를 기준으로 계산했습니다.</p>
+          <details id="all-category-results"><summary>전체 8개 카테고리의 노출·후속 반응 보기</summary><div class="category-chart-intro"><p>노출량과 반응률을 나란히 비교합니다. 카테고리는 모든 그래프에서 노출 건수 순으로 동일하게 배치했습니다.</p><ul class="category-chart-legend" aria-label="카테고리 강조 범례"><li class="romance"><span aria-hidden="true"></span>연애·이성호감</li><li class="personality"><span aria-hidden="true"></span>성격·기질</li><li class="other"><span aria-hidden="true"></span>그 외 6개 카테고리</li></ul></div><div class="category-chart-grid"><figure class="category-chart" data-metric="exposure" data-ceiling="250000"><h4>노출 건수</h4><p class="category-chart-unit">질문·투표 레코드 수</p><div class="category-chart-axis" aria-hidden="true"><span>0</span><span>250,000건</span></div><div class="category-bar-row personality" data-category="성격·기질" data-count="241108" data-denominator="241108"><span class="category-bar-name">성격·기질</span><div class="category-bar-track" aria-hidden="true"><div style="width:96.4432%"></div></div><strong>241,108</strong></div><div class="category-bar-row other" data-category="관계·친밀도" data-count="173983" data-denominator="173983"><span class="category-bar-name">관계·친밀도</span><div class="category-bar-track" aria-hidden="true"><div style="width:69.5932%"></div></div><strong>173,983</strong></div><div class="category-bar-row other" data-category="이미지·평판" data-count="165475" data-denominator="165475"><span class="category-bar-name">이미지·평판</span><div class="category-bar-track" aria-hidden="true"><div style="width:66.1900%"></div></div><strong>165,475</strong></div><div class="category-bar-row other" data-category="외모·비주얼" data-count="140451" data-denominator="140451"><span class="category-bar-name">외모·비주얼</span><div class="category-bar-track" aria-hidden="true"><div style="width:56.1804%"></div></div><strong>140,451</strong></div><div class="category-bar-row other" data-category="생활·취향" data-count="137137" data-denominator="137137"><span class="category-bar-name">생활·취향</span><div class="category-bar-track" aria-hidden="true"><div style="width:54.8548%"></div></div><strong>137,137</strong></div><div class="category-bar-row other" data-category="능력·재능" data-count="132366" data-denominator="132366"><span class="category-bar-name">능력·재능</span><div class="category-bar-track" aria-hidden="true"><div style="width:52.9464%"></div></div><strong>132,366</strong></div><div class="category-bar-row romance" data-category="연애·이성호감" data-count="106213" data-denominator="106213"><span class="category-bar-name">연애·이성호감</span><div class="category-bar-track" aria-hidden="true"><div style="width:42.4852%"></div></div><strong>106,213</strong></div><div class="category-bar-row other" data-category="상상·유머" data-count="104926" data-denominator="104926"><span class="category-bar-name">상상·유머</span><div class="category-bar-track" aria-hidden="true"><div style="width:41.9704%"></div></div><strong>104,926</strong></div></figure><figure class="category-chart" data-metric="opened" data-ceiling="10"><h4>초성 오픈율</h4><p class="category-chart-unit">카테고리별 유효 레코드 대비 비율</p><div class="category-chart-axis" aria-hidden="true"><span>0</span><span>10%</span></div><div class="category-bar-row personality" data-category="성격·기질" data-count="8690" data-denominator="241108"><span class="category-bar-name">성격·기질</span><div class="category-bar-track" aria-hidden="true"><div style="width:36.0419%"></div></div><strong>3.60%</strong></div><div class="category-bar-row other" data-category="관계·친밀도" data-count="12170" data-denominator="173983"><span class="category-bar-name">관계·친밀도</span><div class="category-bar-track" aria-hidden="true"><div style="width:69.9494%"></div></div><strong>6.99%</strong></div><div class="category-bar-row other" data-category="이미지·평판" data-count="7279" data-denominator="165475"><span class="category-bar-name">이미지·평판</span><div class="category-bar-track" aria-hidden="true"><div style="width:43.9885%"></div></div><strong>4.40%</strong></div><div class="category-bar-row other" data-category="외모·비주얼" data-count="7704" data-denominator="140451"><span class="category-bar-name">외모·비주얼</span><div class="category-bar-track" aria-hidden="true"><div style="width:54.8519%"></div></div><strong>5.49%</strong></div><div class="category-bar-row other" data-category="생활·취향" data-count="3873" data-denominator="137137"><span class="category-bar-name">생활·취향</span><div class="category-bar-track" aria-hidden="true"><div style="width:28.2418%"></div></div><strong>2.82%</strong></div><div class="category-bar-row other" data-category="능력·재능" data-count="3777" data-denominator="132366"><span class="category-bar-name">능력·재능</span><div class="category-bar-track" aria-hidden="true"><div style="width:28.5345%"></div></div><strong>2.85%</strong></div><div class="category-bar-row romance" data-category="연애·이성호감" data-count="8466" data-denominator="106213"><span class="category-bar-name">연애·이성호감</span><div class="category-bar-track" aria-hidden="true"><div style="width:79.7078%"></div></div><strong>7.97%</strong></div><div class="category-bar-row other" data-category="상상·유머" data-count="4671" data-denominator="104926"><span class="category-bar-name">상상·유머</span><div class="category-bar-track" aria-hidden="true"><div style="width:44.5171%"></div></div><strong>4.45%</strong></div></figure><figure class="category-chart" data-metric="replied" data-ceiling="15"><h4>답장 비율</h4><p class="category-chart-unit">카테고리별 유효 레코드 대비 비율</p><div class="category-chart-axis" aria-hidden="true"><span>0</span><span>15%</span></div><div class="category-bar-row personality" data-category="성격·기질" data-count="22063" data-denominator="241108"><span class="category-bar-name">성격·기질</span><div class="category-bar-track" aria-hidden="true"><div style="width:61.0045%"></div></div><strong>9.15%</strong></div><div class="category-bar-row other" data-category="관계·친밀도" data-count="18177" data-denominator="173983"><span class="category-bar-name">관계·친밀도</span><div class="category-bar-track" aria-hidden="true"><div style="width:69.6505%"></div></div><strong>10.45%</strong></div><div class="category-bar-row other" data-category="이미지·평판" data-count="15734" data-denominator="165475"><span class="category-bar-name">이미지·평판</span><div class="category-bar-track" aria-hidden="true"><div style="width:63.3892%"></div></div><strong>9.51%</strong></div><div class="category-bar-row other" data-category="외모·비주얼" data-count="13497" data-denominator="140451"><span class="category-bar-name">외모·비주얼</span><div class="category-bar-track" aria-hidden="true"><div style="width:64.0650%"></div></div><strong>9.61%</strong></div><div class="category-bar-row other" data-category="생활·취향" data-count="14313" data-denominator="137137"><span class="category-bar-name">생활·취향</span><div class="category-bar-track" aria-hidden="true"><div style="width:69.5801%"></div></div><strong>10.44%</strong></div><div class="category-bar-row other" data-category="능력·재능" data-count="11593" data-denominator="132366"><span class="category-bar-name">능력·재능</span><div class="category-bar-track" aria-hidden="true"><div style="width:58.3886%"></div></div><strong>8.76%</strong></div><div class="category-bar-row romance" data-category="연애·이성호감" data-count="12397" data-denominator="106213"><span class="category-bar-name">연애·이성호감</span><div class="category-bar-track" aria-hidden="true"><div style="width:77.8122%"></div></div><strong>11.67%</strong></div><div class="category-bar-row other" data-category="상상·유머" data-count="10717" data-denominator="104926"><span class="category-bar-name">상상·유머</span><div class="category-bar-track" aria-hidden="true"><div style="width:68.0924%"></div></div><strong>10.21%</strong></div></figure><figure class="category-chart" data-metric="read" data-ceiling="100"><h4>투표 확인율</h4><p class="category-chart-unit">카테고리별 유효 레코드 대비 비율</p><div class="category-chart-axis" aria-hidden="true"><span>0</span><span>100%</span></div><div class="category-bar-row personality" data-category="성격·기질" data-count="131385" data-denominator="241108"><span class="category-bar-name">성격·기질</span><div class="category-bar-track" aria-hidden="true"><div style="width:54.4922%"></div></div><strong>54.49%</strong></div><div class="category-bar-row other" data-category="관계·친밀도" data-count="98783" data-denominator="173983"><span class="category-bar-name">관계·친밀도</span><div class="category-bar-track" aria-hidden="true"><div style="width:56.7774%"></div></div><strong>56.78%</strong></div><div class="category-bar-row other" data-category="이미지·평판" data-count="91197" data-denominator="165475"><span class="category-bar-name">이미지·평판</span><div class="category-bar-track" aria-hidden="true"><div style="width:55.1123%"></div></div><strong>55.11%</strong></div><div class="category-bar-row other" data-category="외모·비주얼" data-count="79313" data-denominator="140451"><span class="category-bar-name">외모·비주얼</span><div class="category-bar-track" aria-hidden="true"><div style="width:56.4702%"></div></div><strong>56.47%</strong></div><div class="category-bar-row other" data-category="생활·취향" data-count="75665" data-denominator="137137"><span class="category-bar-name">생활·취향</span><div class="category-bar-track" aria-hidden="true"><div style="width:55.1748%"></div></div><strong>55.17%</strong></div><div class="category-bar-row other" data-category="능력·재능" data-count="71121" data-denominator="132366"><span class="category-bar-name">능력·재능</span><div class="category-bar-track" aria-hidden="true"><div style="width:53.7306%"></div></div><strong>53.73%</strong></div><div class="category-bar-row romance" data-category="연애·이성호감" data-count="61757" data-denominator="106213"><span class="category-bar-name">연애·이성호감</span><div class="category-bar-track" aria-hidden="true"><div style="width:58.1445%"></div></div><strong>58.14%</strong></div><div class="category-bar-row other" data-category="상상·유머" data-count="59099" data-denominator="104926"><span class="category-bar-name">상상·유머</span><div class="category-bar-track" aria-hidden="true"><div style="width:56.3245%"></div></div><strong>56.32%</strong></div></figure></div><p class="source-note">지표별 축 범위가 다릅니다. 서로 다른 그래프의 막대 길이보다, 각 그래프 안에서 카테고리를 비교해 주세요. 노출 건수는 고유 질문 수가 아닙니다.</p><details class="raw-category-data"><summary>정확한 건수·분모 집계표 보기</summary><div class="table-scroll" role="region" aria-label="8개 카테고리 전체 결과" tabindex="0"><table class="data-table category-table"><caption>카테고리별 기본 후속 행동 · 전체 1,201,659개 레코드</caption><thead><tr><th scope="col">카테고리</th><th scope="col">노출(건)</th><th scope="col">초성 오픈</th><th scope="col">답장</th><th scope="col">투표 확인</th></tr></thead><tbody><tr class="focus-row"><th scope="row">연애·이성호감</th><td>106,213</td><td><strong>7.97%</strong><span class="cell-count">8,466건</span></td><td><strong>11.67%</strong><span class="cell-count">12,397건</span></td><td><strong>58.14%</strong><span class="cell-count">61,757건</span></td></tr><tr><th scope="row">관계·친밀도</th><td>173,983</td><td><strong>6.99%</strong><span class="cell-count">12,170건</span></td><td><strong>10.45%</strong><span class="cell-count">18,177건</span></td><td><strong>56.78%</strong><span class="cell-count">98,783건</span></td></tr><tr><th scope="row">외모·비주얼</th><td>140,451</td><td><strong>5.49%</strong><span class="cell-count">7,704건</span></td><td><strong>9.61%</strong><span class="cell-count">13,497건</span></td><td><strong>56.47%</strong><span class="cell-count">79,313건</span></td></tr><tr><th scope="row">상상·유머</th><td>104,926</td><td><strong>4.45%</strong><span class="cell-count">4,671건</span></td><td><strong>10.21%</strong><span class="cell-count">10,717건</span></td><td><strong>56.32%</strong><span class="cell-count">59,099건</span></td></tr><tr><th scope="row">이미지·평판</th><td>165,475</td><td><strong>4.40%</strong><span class="cell-count">7,279건</span></td><td><strong>9.51%</strong><span class="cell-count">15,734건</span></td><td><strong>55.11%</strong><span class="cell-count">91,197건</span></td></tr><tr class="focus-row"><th scope="row">성격·기질</th><td>241,108</td><td><strong>3.60%</strong><span class="cell-count">8,690건</span></td><td><strong>9.15%</strong><span class="cell-count">22,063건</span></td><td><strong>54.49%</strong><span class="cell-count">131,385건</span></td></tr><tr><th scope="row">능력·재능</th><td>132,366</td><td><strong>2.85%</strong><span class="cell-count">3,777건</span></td><td><strong>8.76%</strong><span class="cell-count">11,593건</span></td><td><strong>53.73%</strong><span class="cell-count">71,121건</span></td></tr><tr><th scope="row">생활·취향</th><td>137,137</td><td><strong>2.82%</strong><span class="cell-count">3,873건</span></td><td><strong>10.44%</strong><span class="cell-count">14,313건</span></td><td><strong>55.17%</strong><span class="cell-count">75,665건</span></td></tr></tbody></table></div><p class="source-note">각 행동 셀은 비율과 해당 레코드 건수를 함께 표시합니다. 사용자 수·결제율을 뜻하지 않습니다.</p></details></details>
+          <p class="callout"><strong>검증할 가설</strong>질문 노출 구성을 바꾸면 답장과 초성 확인 비율이 달라질 수 있습니다.</p>
+        </section>
+
+        <section id="proposal" aria-labelledby="proposal-title">
+          <header class="section-head">
+            <p class="eyebrow">개선 제안</p>
+            <h2 id="proposal-title">받은 투표를 다음 투표로 연결하는 기능</h2>
+            <p>수신과 관계 경험에 따라 후속 활동이 달랐다는 관찰에서 출발해, 받은 투표 화면에 다음 참여 기회를 제안했습니다.</p>
+          </header>
+          <aside class="service-research" aria-labelledby="service-research-title">
+            <div class="service-research-heading"><span class="research-label">서비스 이용 구조</span><h3 id="service-research-title">질문 10개 투표 후, 다음 참여까지 1시간 대기</h3></div>
+            <p>분석 대상 서비스는 <strong>질문 10개로 구성된 세트</strong>에 한 번에 투표하고, 세트를 완료하면 다음 세트 참여까지 <strong>1시간의 쿨타임</strong>이 적용됩니다.</p>
+            <p class="research-boundary">분석 대상 서비스의 이용 규칙을 고려해 <strong>대기 중 관련 질문에 한해 추가 참여 기회</strong>를 제안했습니다. 쿨타임이 이탈 원인이라는 점이나 기능 적용 효과를 검증한 것은 아닙니다.</p>
+          </aside>
+          <article class="proposal-focus" aria-labelledby="proposal-focus-title">
+            <p class="proposal-focus-label">핵심 제안 · 관련 질문 1회 투표</p>
+            <h3 id="proposal-focus-title">나를 선택한 익명 친구에게 관련 질문 보내기</h3>
+            <dl class="proposal-reason">
+              <div><dt>분석에서 찾은 단서</dt><dd>초기 수신·관계 경험이 다른 군집에서 후속 활동의 차이를 확인했습니다. 수신 후 1시간 이내 재투표율 약 13%도 추가 참여 기회를 탐색하는 단서로 삼았습니다.</dd></div>
+              <div><dt>기능 설계</dt><dd>투표를 받은 유저가 관련 질문을 골라 익명 발신자에게 보냅니다. 질문을 받은 발신자는 쿨타임 중에도 해당 질문에 한해 추가로 1회 투표할 수 있도록 설계했습니다. 선택된 다른 유저에게는 새 투표가 전달됩니다.</dd></div>
+            </dl>
+            <figure class="proposal-flow-figure">
+              <ol class="proposal-flow" aria-label="관련 질문 1회 투표의 사용자 흐름">
+                <li>
+                  <span class="flow-actor">01 · 투표를 받은 유저</span>
+                  <strong class="flow-heading">받은 투표 확인</strong>
+                  <div class="mock-screen">
+                    <div class="mock-statusbar" aria-hidden="true"><span>9:41</span><span class="mock-battery"></span></div>
+                    <p class="mock-screen-title"><span class="mock-back" aria-hidden="true">‹</span>받은 투표</p>
+                    <div class="mock-content">
+                      <div class="mock-received">
+                        <p class="mock-prompt"><span class="mock-icon" aria-hidden="true">✦</span><small>익명의 친구가 나를 선택했어요</small><strong>같이 점심 먹고 싶은 사람은?</strong></p>
+                      </div>
+                      <p class="mock-detail">나를 선택한 친구에게 관련 질문을 보낼 수 있어요.</p>
+                    </div>
+                    <div class="mock-footer"><p class="mock-action">관련 질문 보내기</p></div>
+                  </div>
+                </li>
+                <li>
+                  <span class="flow-actor">02 · 투표를 받은 유저</span>
+                  <strong class="flow-heading">관련 질문 선택·전송</strong>
+                  <div class="mock-screen">
+                    <div class="mock-statusbar" aria-hidden="true"><span>9:41</span><span class="mock-battery"></span></div>
+                    <p class="mock-screen-title"><span class="mock-back" aria-hidden="true">‹</span>관련 질문 고르기</p>
+                    <div class="mock-content">
+                      <p class="mock-intro">익명의 친구에게 보낼 질문 하나를 골라 주세요.</p>
+                      <ul class="mock-options" aria-label="추천 질문">
+                        <li class="picked" aria-label="선택한 질문. 같이 카페에 가고 싶은 사람은?"><span class="mock-radio" aria-hidden="true"></span>같이 카페에 가고 싶은 사람은?</li>
+                        <li><span class="mock-radio" aria-hidden="true"></span>같이 산책하고 싶은 사람은?</li>
+                        <li><span class="mock-radio" aria-hidden="true"></span>함께 영화를 보고 싶은 사람은?</li>
+                        <li><span class="mock-radio" aria-hidden="true"></span>같이 디저트를 먹고 싶은 사람은?</li>
+                      </ul>
+                    </div>
+                    <div class="mock-footer"><p class="mock-action">선택한 질문 보내기</p></div>
+                  </div>
+                </li>
+                <li>
+                  <span class="flow-actor">03 · 질문을 받은 익명 발신자</span>
+                  <strong class="flow-heading">관련 질문에 1회 투표</strong>
+                  <div class="mock-screen">
+                    <div class="mock-statusbar" aria-hidden="true"><span>9:41</span><span class="mock-battery"></span></div>
+                    <p class="mock-screen-title"><span class="mock-back" aria-hidden="true">‹</span>받은 질문</p>
+                    <div class="mock-content">
+                      <p class="mock-prompt"><span class="mock-status">추가 투표 1회</span><strong>같이 카페에 가고 싶은 사람은?</strong></p>
+                      <ul class="mock-options people" aria-label="가상의 투표 후보">
+                        <li class="picked" aria-label="선택한 후보. 민서"><span class="mock-initial" aria-hidden="true">A</span>민서<span class="mock-check" aria-hidden="true">✓</span></li>
+                        <li><span class="mock-initial" aria-hidden="true">B</span>도윤</li>
+                        <li><span class="mock-initial" aria-hidden="true">C</span>지우</li>
+                        <li><span class="mock-initial" aria-hidden="true">D</span>하준</li>
+                      </ul>
+                      <p class="mock-detail">다음 질문 세트 대기 중에도 이 질문에 투표할 수 있어요.</p>
+                    </div>
+                    <div class="mock-footer"><p class="mock-action">투표하기</p></div>
+                  </div>
+                </li>
+              </ol>
+              <figcaption>관련 질문 보내기 제안 시안 · 가상의 질문과 이름을 사용한 화면 예시</figcaption>
+            </figure>
+            <p class="proposal-outcome"><strong>검증할 가설</strong> — 투표 수신에서 끝나던 경험을 질문 전달과 추가 투표로 연결하면, 사용자 간 투표 교류와 재참여가 늘어날 수 있습니다.</p>
+          </article>
+          <section class="proposal-validation" aria-labelledby="ab-plan-title">
+            <h3 class="ab-plan-heading" id="ab-plan-title">핵심 기능의 A/B 테스트와 검증 지표</h3>
+            <div><p class="ab-plan-status">실험 설계안 · 실행 결과 아님</p></div>
+            <div class="ab-overview">
+              <div class="ab-plan-grid">
+                <article class="ab-plan-card"><h4>대상</h4><p>실험 전 14일 내<br><strong>투표 발신 또는 수신 유저</strong></p></article>
+                <article class="ab-plan-card"><h4>비교 설계</h4><p><strong>A</strong> 기존 화면</p><p><strong>B</strong> ‘질문 보내기’ 추가</p><p>학교 단위 1:1 무작위 배정 검토</p></article>
+                <article class="ab-plan-card"><h4>기간</h4><p><strong>평일·주말 포함, 주 단위</strong></p><p>필요 표본 산정 후 사전 확정</p></article>
+              </div>
+              <div class="ab-main-metric">
+                <h4>핵심 지표</h4>
+                <p class="ab-metric-name">1인당 일평균 전체 투표 횟수</p>
+                <p>기존·신규 경로 합산 · 투표 0회 유저 포함</p>
+              </div>
+            </div>
+            <details class="ab-details">
+              <summary>실험 상세 · 지표 산식 · 도입 판단 기준 보기</summary>
+            <div class="ab-plan-grid">
+              <article class="ab-plan-card"><h4>대상</h4><p>실험 시작 전 14일 내 <strong>투표 발신 또는 투표 수신</strong> 기록이 있는 유저. 두 기록이 모두 있어도 한 명으로 집계하고, 참여 조건을 정한 뒤 대상자 명단을 고정합니다.</p></article>
+              <article class="ab-plan-card"><h4>배정</h4><p><strong>학교 단위 1:1 무작위 배정</strong>을 검토합니다. 대조군은 기존 화면, 실험군은 ‘질문 보내기’를 추가한 화면을 사용합니다. 학교 간 교차 노출을 확인한 뒤 배정 단위를 확정합니다.</p></article>
+              <article class="ab-plan-card"><h4>기간</h4><p>참여 규모와 투표량의 변동성을 고려해 실험 전에 확정합니다. <strong>평일·주말을 포함한 주 단위</strong>로 진행하며, 구체적인 일수와 시작·종료일은 아직 미정입니다.</p></article>
+            </div>
+            <div class="ab-main-metric">
+              <h4>성공 지표</h4>
+              <p class="ab-metric-name">1인당 일평균 전체 투표 횟수</p>
+              <p class="ab-formula">전체 완료 투표 수 ÷ (사전 확정 대상자 수 × 실험 일수)</p>
+              <p>기존·신규 경로의 투표를 모두 포함하고, 기능 미사용자와 투표 0회 유저도 배정한 전체 대상자에 포함합니다. 경로 간 이동만 생긴 것은 아닌지 전체 참여량으로 판단합니다.</p>
+            </div>
+            <div class="ab-aux-grid">
+              <article class="ab-plan-card"><h4>참여 과정</h4><p><strong>전달 질문의 24시간 내 투표 전환율</strong></p><p>질문 전달 뒤 24시간 안에 투표로 이어졌는지 확인하는 실험군 내부의 보조 지표입니다. 대조군과 직접 비교하는 성공 기준으로 사용하지 않습니다.</p></article>
+              <article class="ab-plan-card"><h4>이용 불편·오류</h4><ul><li><strong>신고·차단 사용자 비율:</strong> 관련 행동을 한 고유 대상자 수 ÷ 사전 확정 대상자 수.</li><li><strong>전체 투표 실패율:</strong> 재시도를 하나로 묶은 논리적 투표 요청 중 최종 실패 비율.</li></ul></article>
+            </div>
+            <div class="ab-decision">
+              <h4>성과 판단과 실험 전 확정할 사항</h4>
+              <ol>
+                <li><strong>전체 투표 증가:</strong> 학교 단위 배정과 반복 관측을 반영해 군 간 주 지표 차이를 추정합니다. 95% 신뢰구간의 하한이 0보다 큰지 확인하고, 통계적 증가와 별도로 사전에 정한 최소 실무 개선폭을 함께 판단합니다.</li>
+                <li><strong>불편·오류 허용 기준:</strong> 신고·차단 및 투표 실패율의 대조군 대비 변화가 사전 허용 범위를 충족하는지 불확실성까지 고려합니다. 유의한 악화가 없다는 이유만으로 통과 처리하지 않습니다.</li>
+                <li><strong>도입 판단:</strong> 주 지표 증가, 최소 개선폭, 불편·오류 기준, 배정·로그의 유효성을 함께 확인합니다. 기준 미달이나 불확실성이 크면 확대를 보류하며, 심각한 오류나 익명성 훼손은 즉시 중단·점검 대상으로 둡니다.</li>
+              </ol>
+              <p class="source-note">필요 표본과 실험 기간은 아직 산정·확정 전입니다. 학교 수·규모, 학교 내 상관, 사전 평균·분산과 기존 불편·오류 발생률을 확인합니다. 양측 유의수준 5%와 검정력 80%는 계획 기준이며, 표본 계산을 완료한 결과가 아닙니다.</p>
+              <p class="source-note">최소 실무 개선폭과 불편·오류 허용 증가폭은 실험 결과를 보기 전에 정합니다. 유의한 결과가 나올 때까지 기간을 연장하거나 효과를 보고 조기 종료하지 않습니다.</p>
+              <p class="source-note">전달 질문의 마지막 건도 24시간 관찰한 뒤 보조 지표를 확정합니다. 주 지표에는 사전에 정한 본실험 기간 안의 완료 투표만 포함합니다.</p>
+            </div>
+            </details>
+          </section>
+          <div class="secondary-proposal-head"><h3>참여를 뒷받침하는 보조 제안</h3><p>관계를 시작할 기회와 질문의 반응성을 함께 보완합니다.</p></div>
+          <ul class="proposal-list secondary-proposals" role="list">
+            <li><p class="proof">관계 형성 보완</p><h3>친구 추가 이벤트</h3><p>‘함께할 친구가 없어서’라는 탈퇴 응답에 대응해, 가입 초기에 친구를 찾을 기회를 늘립니다.</p></li>
+            <li><p class="proof">질문 콘텐츠 보완</p><h3>질문 노출 재배치</h3><p>연애·이성호감처럼 반응률이 높지만 노출이 적었던 유형을 노출 실험의 후보로 삼고, 반응이 낮은 질문은 소재와 표현을 검토합니다.</p></li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="analysis-code-title" id="analysis-code">
+<header class="section-head"><p class="eyebrow">Python · SQL 분석 코드</p><h2 id="analysis-code-title">분석 기준을 코드로 적용한 과정</h2><p class="paragraph">언어와 분석 항목을 선택하면 대표 코드를 확인할 수 있습니다.</p></header>
+<div class="code-controls">
+<div aria-label="코드 언어 선택" class="code-language-filter" role="group">
+<button aria-controls="code-content-panel" aria-pressed="true" data-code-language="python" type="button">Python <span>3</span></button>
+<button aria-controls="code-content-panel" aria-pressed="false" data-code-language="sql" type="button">SQL <span>3</span></button>
+</div>
+<div class="code-select-field"><label for="analysis-code-select">분석 항목</label><select aria-controls="code-content-panel" id="analysis-code-select"><option value="py-profile">01 · 군집별 프로파일링</option><option value="py-category">02 · 카테고리별 반응 비율</option><option value="py-time">03 · 시간대·평일/휴일 분류</option></select></div>
+</div>
+<div class="code-content-panel" id="code-content-panel">
+<div class="code-description"><p class="code-origin" id="code-origin">Python · 팀 분석 코드 발췌</p><h3 aria-live="polite" id="code-example-title">군집별 프로파일링</h3><p id="code-purpose">군집별 투표·활동일수·관계 지표의 평균과 중앙값을 집계해 행동 특성을 비교합니다.</p><details class="code-extra" id="code-extra-details"><summary>입력 데이터 · 해석 기준</summary><p class="code-input" id="code-input">입력: cluster_base_B · 초기 7일 군집 라벨이 있는 유저별 테이블</p><p class="code-scope" id="code-scope">팀 노트북의 프로파일 집계 방식입니다. 군집 학습 과정과 본문 수치의 전체 재현 코드는 포함하지 않습니다.</p></details></div>
+<div class="code-surface"><div class="code-toolbar"><span class="code-language-label" id="code-language-label">Python</span><div class="code-actions"><button aria-controls="analysis-code-pre" aria-expanded="false" id="expand-analysis-code" type="button">전체 펼치기</button><button id="copy-analysis-code" type="button">코드 복사</button><a download="python-cluster-profile.py" href="code-examples/python-cluster-profile.py" id="download-analysis-code">코드 파일 받기 ↓</a></div></div><pre aria-labelledby="code-example-title" class="analysis-code-pre" id="analysis-code-pre" tabindex="0"><code id="analysis-code-text"># 입력: 초기 7일 군집 라벨이 있는 유저별 테이블
+initial_profile_cols = [
+    'vote_count_7d', 'received_ping_count_7d', 'active_days_7d',
+    'voted_to_uniq_7d', 'received_from_uniq_7d', 'reciprocal_uniq_7d',
+    'relation_union_7d', 'reciprocal_ratio_7d', 'relation_direction_7d'
+]
+initial_profile = cluster_base_B.groupby(
+    ['cluster_B', 'cluster_type']
+)[initial_profile_cols].agg(['mean', 'median'])
+
+display(initial_profile.round(2))</code></pre></div>
+<div class="code-bottom"><p aria-live="polite" id="code-copy-status" role="status"></p></div>
+</div>
+<noscript><p>다른 코드 파일은 아래 링크에서 확인할 수 있습니다.</p><ul class="code-file-list"><li><a href="code-examples/python-cluster-profile.py">PYTHON · 01 · 군집별 프로파일링</a></li><li><a href="code-examples/python-01-category-reaction.py">PYTHON · 02 · 카테고리별 반응 비율</a></li><li><a href="code-examples/python-02-time-day-classification.py">PYTHON · 03 · 시간대·평일/휴일 분류</a></li><li><a href="code-examples/sql-cohort-scope.sql">SQL · 01 · 분석 대상과 데이터 범위 확인</a></li><li><a href="code-examples/sql-01-expand-invite-array.sql">SQL · 02 · 초대 사용자 배열 펼치기</a></li><li><a href="code-examples/sql-02-question-record-share.sql">SQL · 03 · 질문별 기록 비중</a></li></ul></noscript>
+</section>
+<section aria-labelledby="methods-title" id="methods">
+<header class="section-head">
+<p class="eyebrow">분석 기준</p>
+<h2 id="methods-title">데이터 범위와 지표 정의</h2>
+<p>제공된 학교의 로그에서 확인한 관찰 결과입니다. 기능 적용 효과는 A/B 테스트 설계의 검증 항목으로 남겼습니다.</p>
+</header>
+<details>
+<summary>분석 대상과 관찰 기간</summary>
+<dl>
+<dt>구간별 투표 리텐션</dt><dd>D0은 가입 당일, D3는 가입 당일 이후 3일 이내, D7은 가입 3일 이후 7일 이내, D14는 가입 7일 이후 14일 이내, D30은 가입 14일 이후 30일 이내에 한 번 이상 투표했는지로 집계했습니다.</dd>
+<dt>리텐션 해석</dt><dd>서로 길이가 다른 구간별 참여율입니다. D30의 5.41%를 특정 하루의 리텐션이나 한 달 이내 누적 이탈률로 해석하지 않습니다.</dd>
+
+<dt>제공 데이터의 범위</dt><dd>전체 계정 677,071명 중 전처리 후 투표 발신 기록이 확인된 사용자는 4,846명이었습니다. 약 0.72%는 제공 데이터에서 기록이 연결되는 범위이며, 서비스 참여율을 뜻하지 않습니다.</dd>
+<dt>학교 기준 분석 대상 · 5,090명</dt><dd>투표 발신 기록이 확인된 10개 학교를 기준으로, 같은 학교에 속하지만 발신 기록이 없는 244명까지 포함해 5,090명을 분석 대상으로 정했습니다. 학교 소속은 추출 시점의 스냅샷 기준이며, 분석 결과를 전체 서비스 이용자의 행동 패턴으로 일반화하는 데 한계가 있습니다.</dd>
+<dt>초기 7일 군집 분석 대상 · 5,068명</dt><dd>5,090명 중 초기 7일의 투표 발신·수신 기록 관측 기준과 지표 유효성 조건을 충족한 5,068명을 군집 분석에 포함했습니다. 기준을 충족하지 못한 22명은 군집 분석에서 제외했습니다.</dd>
+<dt>후속 23일 비교 대상 · 5,067명</dt><dd>군집 분석 대상 5,068명 중 후속 관찰 조건을 충족한 5,067명을 비교했습니다. 저활동형은 초기 461명에서 후속 비교 460명으로 줄었습니다.</dd>
+<dt>초기 행동과 후속 활동</dt><dd>가입일부터 경과일 0~6일(첫 7일)의 행동으로 유형을 구분하고, 경과일 7~29일(이후 23일)의 후속 행동을 비교했습니다. 표와 그래프는 각 기간의 유저당 평균입니다.</dd>
+</dl>
+</details>
+<details>
+<summary>수신 후 재투표율과 미수신 유저의 재투표율</summary>
+<dl>
+<dt>수신 후 1시간 내 재투표율</dt><dd>투표를 받은 시점부터 1시간 이내의 재투표를 집계했습니다.</dd>
+<dt>미수신 유저의 재투표율</dt><dd>투표를 받지 않은 유저의 재투표율을 약 2.7%로 별도 집계했습니다.</dd>
+</dl>
+<p>두 집계의 관찰 시작 기준이 달라, 수신 효과를 추정하는 비교에는 공통 기준 시점과 관찰 기간이 필요합니다.</p>
+</details>
+<details>
+<summary>질문 유형, 초성 오픈율과 답장률</summary>
+<dl>
+<dt>집계 단위</dt><dd>10개 학교의 question_record_id 기준 질문·투표 레코드. 기본 비교는 1,201,659건이며, 동일 유저의 반복 행동을 포함할 수 있습니다. 노출 레코드 수와 고유 질문 수는 구분합니다.</dd>
+<dt>초성 오픈율</dt><dd>해당 카테고리의 전체 수신 투표 레코드 중 status_snapshot이 I인 레코드 비율.</dd>
+<dt>답장 비율</dt><dd>answer_status_snapshot이 N·A·P인 유효 레코드 중 A 또는 P인 레코드 비율.</dd>
+<dt>투표 확인율</dt><dd>has_read_snapshot이 0 또는 1인 유효 레코드 중 1인 레코드 비율.</dd>
+<dt>검정과 해석 범위</dt><dd>카테고리별 비율을 기술통계로 비교하고, 차이가 큰 일부 카테고리 쌍에 모비율 z검정을 적용해 유의한 차이를 확인했습니다. 사후에 선택한 탐색적 비교이므로 다중비교와 동일 유저의 반복 기록을 고려해 해석해야 합니다. 카테고리의 인과 효과를 뜻하지 않습니다.</dd>
+</dl>
+</details>
+<details id="external-research-sources"><summary>유사 서비스 외부 조사 · 참고 기사</summary><dl><dt>조사 내용</dt><dd>tbh·Gas의 익명 칭찬 투표 방식과 성장 이후 변화 사례를 참고했습니다.</dd><dt>조사 목적</dt><dd>유사한 익명 투표 서비스의 시장 수요와 사업적 가능성을 검토하기 위해 성장·인수 및 이후 변화 사례를 살펴봤습니다.</dd><dt>자료 범위</dt><dd>아래 기사는 유사 서비스의 이용 방식과 성장 이후 변화에 관한 참고 자료입니다. 분석 대상 서비스의 이용 규칙 및 행동 로그 분석 결과와 구분합니다.</dd></dl><ul class="research-source-list"><li><a href="https://techcrunch.com/2017/10/16/facebook-acquires-anonymous-teen-compliment-app-tbh-will-let-it-run/" rel="noopener noreferrer" target="_blank">tbh · 익명 투표와 메시지 기능, 인수 ↗</a><span>TechCrunch · 2017.10.16</span></li><li><a href="https://www.marketingdive.com/news/facebooks-tbh-app-fades-quickly-in-rankings/511944/" rel="noopener noreferrer" target="_blank">tbh · 다운로드 순위 하락 ↗</a><span>Marketing Dive · 2017.11.30</span></li><li><a href="https://techcrunch.com/2023/01/17/discord-acquires-gas-a-compliments-based-social-media-app-for-teens" rel="noopener noreferrer" target="_blank">Gas · 친구 기반 칭찬 투표와 인수 ↗</a><span>TechCrunch · 2023.01.17</span></li><li><a href="https://techcrunch.com/2023/10/19/discord-kills-gas-anonymous-compliments-app-bought-nine-months-ago/" rel="noopener noreferrer" target="_blank">Gas · 성장 둔화와 서비스 종료 ↗</a><span>TechCrunch · 2023.10.19</span></li></ul></details>
+
+</section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container"><a href="../index.html">포트폴리오 메인으로</a><a href="#top">맨 위로</a></div>
+  </footer>
+<script id="analysis-code-catalog" type="application/json">
+[{"id": "py-profile", "language": "python", "label": "01 · 군집별 프로파일링", "title": "군집별 프로파일링", "purpose": "군집별 투표·활동일수·관계 지표의 평균과 중앙값을 집계해 행동 특성을 비교합니다.", "input": "입력: cluster_base_B · 초기 7일 군집 라벨이 있는 유저별 테이블", "origin": "Python · 팀 분석 코드 발췌", "scope": "팀 노트북의 프로파일 집계 방식입니다. 군집 학습 과정과 본문 수치의 전체 재현 코드는 포함하지 않습니다.", "filename": "python-cluster-profile.py", "code": "# 입력: 초기 7일 군집 라벨이 있는 유저별 테이블\ninitial_profile_cols = [\n    'vote_count_7d', 'received_ping_count_7d', 'active_days_7d',\n    'voted_to_uniq_7d', 'received_from_uniq_7d', 'reciprocal_uniq_7d',\n    'relation_union_7d', 'reciprocal_ratio_7d', 'relation_direction_7d'\n]\ninitial_profile = cluster_base_B.groupby(\n    ['cluster_B', 'cluster_type']\n)[initial_profile_cols].agg(['mean', 'median'])\n\ndisplay(initial_profile.round(2))"}, {"id": "py-category", "language": "python", "label": "02 · 카테고리별 반응 비율", "title": "카테고리별 반응 비율", "purpose": "초성 오픈·답장·투표 확인 비율을 지표별 유효 분모에 맞춰 계산했습니다.", "input": "입력: question_df · 질문·투표 레코드", "origin": "Python · 질문 반응 분석", "scope": "레코드 기준 비율입니다. 고유 유저 비율과 구분하며, 분모가 0이면 결측으로 남깁니다.", "filename": "python-01-category-reaction.py", "code": "import pandas as pd\n\n# 입력: 질문·투표 레코드 테이블 question_df\nreaction = question_df.copy()\nfor col in [\"status_snapshot\", \"answer_status_snapshot\"]:\n    reaction[col] = reaction[col].astype(\"string\").str.strip().str.upper()\nread_values = pd.to_numeric(reaction[\"has_read_snapshot\"], errors=\"coerce\")\n\nreaction = reaction.assign(\n    is_initial_open=reaction[\"status_snapshot\"].eq(\"I\").fillna(False),\n    is_answered=reaction[\"answer_status_snapshot\"].isin([\"A\", \"P\"]),\n    is_valid_answer=reaction[\"answer_status_snapshot\"].isin([\"N\", \"A\", \"P\"]),\n    is_read=read_values.eq(1).fillna(False),\n    is_valid_read=read_values.isin([0, 1]),\n)\ncategory_summary = reaction.groupby(\n    \"question_category\", as_index=False, observed=True, dropna=False\n).agg(\n    total_cnt=(\"question_record_id\", \"size\"),\n    initial_open_cnt=(\"is_initial_open\", \"sum\"),\n    answered_cnt=(\"is_answered\", \"sum\"),\n    valid_answer_cnt=(\"is_valid_answer\", \"sum\"),\n    read_cnt=(\"is_read\", \"sum\"),\n    valid_read_cnt=(\"is_valid_read\", \"sum\"),\n)\n\nfor metric, numerator, denominator in [\n    (\"초성 오픈율\", \"initial_open_cnt\", \"total_cnt\"),\n    (\"답장 비율\", \"answered_cnt\", \"valid_answer_cnt\"),\n    (\"투표 확인율\", \"read_cnt\", \"valid_read_cnt\"),\n]:\n    category_summary[metric] = (\n        category_summary[numerator].div(category_summary[denominator].where(\n            category_summary[denominator].gt(0))) * 100\n    ).round(2)\n\ncategory_summary"}, {"id": "py-time", "language": "python", "label": "03 · 시간대·평일/휴일 분류", "title": "시간대·평일/휴일 분류", "purpose": "시간대와 대한민국 주말·공휴일 여부를 분류해 후속 반응의 추가 탐색에 활용했습니다.", "input": "입력: question_df의 vote_hour·vote_date · 사용 패키지: pandas, holidays", "origin": "Python · 추가 탐색", "scope": "투표 발생 시간대 기준이며 반응 발생 시각을 뜻하지 않습니다. 평일·휴일은 실제 학교별 등교일과 구분합니다.", "filename": "python-02-time-day-classification.py", "code": "import pandas as pd\n\nimport holidays\n\ndef label_vote_time(hour):\n    if pd.isna(hour):\n        return pd.NA\n    hour = int(hour)\n    if hour >= 20 or hour < 1:\n        return '20시~1시'\n    elif hour < 7:\n        return '1시~7시'\n    elif hour < 15:\n        return '7시~15시'\n    elif hour < 20:\n        return '15시~20시'\n    return pd.NA\nquestion_df['vote_time_band'] = pd.to_numeric(question_df['vote_hour'], errors='coerce').map(label_vote_time)\nvote_dates = pd.to_datetime(question_df['vote_date'], errors='coerce')\nyears = vote_dates.dropna().dt.year.unique()\nkr_holidays = holidays.KR(years=years)\nis_weekend = vote_dates.dt.dayofweek >= 5\nis_public_holiday = vote_dates.map(lambda date: date.date() in kr_holidays if pd.notna(date) else False)\nquestion_df['day_type'] = (is_weekend | is_public_holiday).map({True: '휴일', False: '평일'}).astype('string')\nquestion_df.loc[vote_dates.isna(), 'day_type'] = pd.NA\nquestion_df[['vote_date', 'vote_hour', 'vote_time_band', 'day_type']].head()"}, {"id": "sql-cohort", "language": "sql", "label": "01 · 분석 대상과 데이터 범위 확인", "title": "분석 대상과 데이터 범위 확인", "purpose": "전체 계정·투표 발신자·10개 학교 가입자를 구분하고, 같은 학교의 발신 기록이 없는 가입자를 함께 집계합니다.", "input": "입력: 전체 사용자·투표 기록·10개 학교 사용자 테이블 · BigQuery", "origin": "SQL · 분석 범위 집계안", "scope": "발표자료와 저장된 집계 결과를 참고해 정리한 재집계 쿼리입니다. 현재 환경에서는 재실행하지 않았으며, 테이블명은 공개용 예시입니다. 기록 연결 비율은 서비스 참여율과 구분합니다.", "filename": "sql-cohort-scope.sql", "code": "-- BigQuery · 공개용 예시 테이블명\n-- 기존 분석의 대상 선정 흐름을 확인하는 재집계 쿼리\nWITH all_users AS (\n    SELECT DISTINCT id AS user_id FROM `project.preprocessed.user` WHERE id IS NOT NULL\n), voters AS (\n    SELECT DISTINCT user_id FROM `project.preprocessed.question_record` WHERE user_id IS NOT NULL\n), cohort AS (\n    SELECT DISTINCT id AS user_id FROM `project.ten_preprocessed.user` WHERE id IS NOT NULL\n), cohort_flags AS (\n    SELECT c.user_id, v.user_id IS NOT NULL AS has_vote_record\n    FROM cohort c LEFT JOIN voters v USING (user_id)\n)\nSELECT\n    (SELECT COUNT(*) FROM all_users) AS total_users, (SELECT COUNT(*) FROM voters) AS recorded_voters,\n    (SELECT COUNT(*) FROM all_users JOIN voters USING (user_id)) AS matched_voters,\n    COUNT(*) AS selected_school_users, COUNTIF(has_vote_record) AS users_with_vote_record,\n    COUNTIF(NOT has_vote_record) AS users_without_vote_record,\n    ROUND(SAFE_DIVIDE(\n        (SELECT COUNT(*) FROM all_users JOIN voters USING (user_id)), (SELECT COUNT(*) FROM all_users)\n    ) * 100, 2) AS record_coverage_pct\nFROM cohort_flags;"}, {"id": "sql-array", "language": "sql", "label": "02 · 초대 사용자 배열 펼치기", "title": "초대 사용자 배열 펼치기", "purpose": "배열에 저장된 초대 사용자 ID를 한 행씩 펼쳐 관계 데이터를 다룰 수 있도록 정리했습니다.", "input": "입력: accounts_user_contacts · BigQuery", "origin": "SQL · 전처리 코드 발췌", "scope": "테이블명은 공개용 예시입니다. 초대 기록은 실제 친구 관계와 구분하며, 빈 배열·NULL인 원본 행은 펼친 결과에서 제외됩니다.", "filename": "sql-01-expand-invite-array.sql", "code": "-- BigQuery · 공개용 예시 테이블명\nSELECT\n    a.id,\n    a.contacts_count,\n    a.user_id,\n    CAST(invite_user_id AS INT64) AS invite_user_id\nFROM `project.dataset.accounts_user_contacts` AS a\nCROSS JOIN UNNEST(\n    JSON_VALUE_ARRAY(a.invite_user_id_list)\n) AS invite_user_id;"}, {"id": "sql-share", "language": "sql", "label": "03 · 질문별 기록 비중", "title": "질문별 기록 비중", "purpose": "질문별 투표 기록 수를 집계하고 윈도 함수로 전체 기록에서 차지하는 비중을 계산했습니다.", "input": "입력: accounts_userquestionrecord · MySQL", "origin": "SQL · 탐색 코드 발췌", "scope": "원본의 질문별 집계 부분입니다. 기록 구성비이며, 노출을 보정한 선호도나 카테고리별 후속 반응 비율과 구분합니다.", "filename": "sql-02-question-record-share.sql", "code": "-- MySQL · 질문별 기록 집계 부분 발췌\nSELECT\n    question_id,\n    COUNT(*) AS cnt,\n    ROUND(\n        COUNT(*) / SUM(COUNT(*)) OVER(),\n        4\n    ) * 100 AS ratio\nFROM final.accounts_userquestionrecord\nGROUP BY question_id\nORDER BY ratio DESC;"}]
+</script>
+<script id="analysis-code-runtime">(function () {
+  'use strict';
+  const examples = JSON.parse(document.getElementById('analysis-code-catalog').textContent);
+  const select = document.getElementById('analysis-code-select');
+  const code = document.getElementById('analysis-code-text');
+  const pre = document.getElementById('analysis-code-pre');
+  const expand = document.getElementById('expand-analysis-code');
+  const status = document.getElementById('code-copy-status');
+  const buttons = Array.from(document.querySelectorAll('[data-code-language]'));
+  const lastSelection = {};
+  let currentLanguage = 'python';
+
+  function showCode(id) {
+    const entry = examples.find(item => item.id === id && item.language === currentLanguage);
+    if (!entry) return;
+    lastSelection[currentLanguage] = id;
+    document.getElementById('code-origin').textContent = entry.origin;
+    document.getElementById('code-example-title').textContent = entry.title;
+    document.getElementById('code-purpose').textContent = entry.purpose;
+    document.getElementById('code-input').textContent = entry.input;
+    document.getElementById('code-scope').textContent = entry.scope;
+    document.getElementById('code-language-label').textContent = entry.language === 'python' ? 'Python' : 'SQL';
+    code.textContent = entry.code;
+    const download = document.getElementById('download-analysis-code');
+    download.href = 'code-examples/' + entry.filename;
+    download.download = entry.filename;
+    pre.classList.remove('is-expanded');
+    pre.scrollTop = 0;
+    pre.scrollLeft = 0;
+    expand.setAttribute('aria-expanded', 'false');
+    expand.textContent = '전체 펼치기';
+    document.getElementById('code-extra-details').open = false;
+    status.textContent = '';
+  }
+
+  function selectLanguage(language) {
+    const items = examples.filter(item => item.language === language);
+    if (!items.length) return;
+    currentLanguage = language;
+    buttons.forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.codeLanguage === language));
+    });
+    select.replaceChildren();
+    items.forEach(entry => {
+      const option = document.createElement('option');
+      option.value = entry.id;
+      option.textContent = entry.label;
+      select.appendChild(option);
+    });
+    select.value = lastSelection[language] || items[0].id;
+    showCode(select.value);
+  }
+
+  buttons.forEach(button => button.addEventListener('click', () => {
+    selectLanguage(button.dataset.codeLanguage);
+  }));
+  select.addEventListener('change', () => showCode(select.value));
+  expand.addEventListener('click', () => {
+    const expanded = pre.classList.toggle('is-expanded');
+    expand.setAttribute('aria-expanded', String(expanded));
+    expand.textContent = expanded ? '높이 줄이기' : '전체 펼치기';
+  });
+  document.getElementById('copy-analysis-code').addEventListener('click', async () => {
+    const text = code.textContent;
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('clipboard unavailable');
+      await navigator.clipboard.writeText(text);
+      status.textContent = '코드를 복사했어요.';
+    } catch (_) {
+      const selection = window.getSelection();
+      if (!selection) {
+        status.textContent = '복사가 지원되지 않아 코드 파일 받기를 이용해 주세요.';
+        return;
+      }
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = '코드를 선택했어요. Ctrl+C로 복사해 주세요.';
+    }
+  });
+  selectLanguage(currentLanguage);
+})();</script>
+</body>
+</html>
